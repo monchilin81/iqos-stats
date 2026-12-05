@@ -1,0 +1,72 @@
+"""Genera el dashboard (y el CSV conjunto) de TODOS los IQOS leídos en <carpeta_datos>.
+
+Uso: python3 -I dashboard.py <carpeta_datos>
+Lee:  archivo_<serie>.txt (volcado del historial de cada IQOS), estado_<serie>.json y config.json.
+      Si existe el antiguo archivo.txt/estado.json (un solo IQOS), los renombra por su número de serie.
+Escribe: dashboard.html (app.html con los datos dentro) y sesiones.csv (todas las sesiones, con columna «iqos»).
+La plantilla app.html es la misma página que la versión web pública (iqos-stats/index.html).
+"""
+import csv
+import json
+import sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+from parsear import EPOCA, parsear  # noqa: E402
+
+D = Path(sys.argv[1])
+
+# --- migración desde la versión de un solo IQOS
+if (D / "archivo.txt").exists() and (D / "estado.json").exists():
+    serie = json.loads((D / "estado.json").read_text()).get("serie")
+    if serie and not (D / f"archivo_{serie}.txt").exists():
+        (D / "archivo.txt").rename(D / f"archivo_{serie}.txt")
+        (D / "estado.json").rename(D / f"estado_{serie}.json")
+
+config = json.loads((D / "config.json").read_text()) if (D / "config.json").exists() else {}
+cfg = {"tereas_caja": int(config.get("sticks_paquete", config.get("tereas_caja", 20))),
+       "precios": [{"desde": p["desde"], "precio_caja": float(p.get("precio_paquete", p.get("precio_caja", 0)))}
+                   for p in config.get("precios", [])]}
+
+aparatos, sesiones, filas_csv = [], [], []
+for arch in sorted(D.glob("archivo_*.txt")):
+    serie = arch.stem[len("archivo_"):]
+    est_p = D / f"estado_{serie}.json"
+    est = json.loads(est_p.read_text()) if est_p.exists() else {}
+    bat = None
+    if est.get("estado_60_bruto"):
+        b = bytes.fromhex(est["estado_60_bruto"])
+        bat = b[2] if len(b) >= 3 and b[2] <= 100 else None
+    ultimo = -1
+    ai = len(aparatos)
+    for linea in arch.read_text(encoding="utf-8").splitlines():
+        if not linea.strip():
+            continue
+        r = parsear(linea)
+        if r.get("error"):
+            continue
+        ultimo = max(ultimo, r["indice"])
+        seg, t = r["_seg2010"], r["_tiempos"]
+        if not seg:
+            continue
+        unix = int(EPOCA.timestamp()) + seg
+        n = r["caladas"]
+        gap = (t[-1] - t[0]) / (n - 1) if n > 1 else 0
+        sesiones.append([unix, n, t[-1] if t else 0, t[0] if t else None, round(gap, 1), ai])
+        filas_csv.append([r["inicio"], n, r["ultima_calada_s"], r["primera_calada_s"], r["tiempos_caladas_s"], serie, r["indice"]])
+    aparatos.append({"serie": serie, "modelo": est.get("modelo", "IQOS ILUMA"), "firmware": est.get("firmware_bruto"),
+                     "caladas_total": est.get("caladas_total"), "calentamientos_total": est.get("calentamientos_total"),
+                     "bateria": bat, "cargando": est.get("cargando"), "leido": est.get("leido"), "ultimo_indice": ultimo})
+
+db = {"aparatos": aparatos, "sesiones": sesiones, "config": cfg}
+datos = json.dumps(db, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+plantilla = (AQUI / "app.html").read_text(encoding="utf-8")
+assert "/*DATOS*/" in plantilla
+(D / "dashboard.html").write_text(plantilla.replace("/*DATOS*/", datos, 1), encoding="utf-8")
+
+with open(D / "sesiones.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["inicio", "caladas", "ultima_calada_s", "primera_calada_s", "tiempos_caladas_s", "iqos", "indice"])
+    w.writerows(sorted(filas_csv))
+print(f"dashboard: {len(aparatos)} IQOS, {len(sesiones)} sesiones")

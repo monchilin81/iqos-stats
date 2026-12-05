@@ -1,0 +1,7 @@
+.DS_Store
+datos/
+*.bak
+archivo*.txt
+estado*.json
+sesiones.csv
+dashboard.html
