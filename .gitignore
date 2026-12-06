@@ -5,3 +5,4 @@ archivo*.txt
 estado*.json
 sesiones.csv
 dashboard.html
+__pycache__/

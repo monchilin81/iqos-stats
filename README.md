@@ -1,65 +1,68 @@
-# Mis tereas: estadísticas de tu IQOS ILUMA
+# My TEREAs: stats for your IQOS ILUMA
 
-Conecta tu IQOS ILUMA al ordenador con su cable USB-C y descubre cuánto fumas de verdad. El aparato guarda internamente el historial de cada terea: cuándo empezó, cuántas caladas diste y en qué segundo diste cada una. Esta página lo lee y te lo enseña.
+**English** · [Español](README.es.md)
 
-**👉 Úsalo aquí:** https://monchilin81.github.io/iqos-stats/ (Chrome o Edge en un ordenador)
+Plug your IQOS ILUMA into your computer with its USB-C cable and find out how much you really smoke. The device keeps a history of every TEREA inside it: when it started, how many puffs you took and the exact second of each one. This page reads that history and shows it to you.
 
-## Qué verás
+**👉 Try it here:** https://monchilin81.github.io/iqos-stats/ (Chrome or Edge on a computer)
 
-- Tereas al día, a la semana y al mes, con filtro de fechas.
-- **Dinero gastado**: en total, por mes y por año, y lo que gastarías al año a tu ritmo actual. Tú pones el precio de la caja.
-- **Tus hábitos**:
-  - a qué hora fumas y qué días de la semana más
-  - la hora de tu primera y tu última terea del día
-  - cuántas encadenas
-  - caladas por terea y cada cuánto das una calada
-- Un calendario del último año, día a día.
-- **Wrapped**: tu año en tereas en pantallas tipo historias, con equivalentes («eso son X cafés…») y una imagen para compartir.
-- Varios IQOS juntos: conecta uno detrás de otro y se suman.
-- Descarga de tus datos en CSV.
+## What you get
 
-## Privacidad y seguridad
+- TEREAs per day, week and month, with a date filter.
+- **Money spent**: in total, per month and per year, plus what you'd spend in a year at your current pace. You enter the price of a box.
+- **Your habits**:
+  - what time of day you smoke and which weekdays the most
+  - when your first and last TEREA of the day usually are
+  - how often you chain them back to back
+  - puffs per TEREA and how often you take a puff
+- A calendar of the last year, day by day.
+- **Wrapped**: your year in TEREAs as story-style screens, with equivalents ("that's X coffees…") and an image to share.
+- Several IQOS devices together: connect them one after another and they add up.
+- Download your data as CSV.
+- English or Spanish: it follows your browser's language, and the ES/EN button switches it.
 
-- **Todo pasa en tu navegador.** No hay servidor: los datos se guardan solo en tu ordenador (localStorage).
-- **Solo lectura.** La página únicamente envía consultas de lectura. El código bloquea cualquier orden de escritura, así que no puede cambiar ajustes, bloquear el aparato ni tocar el firmware.
+## Privacy and safety
 
-## Cómo se usa
+- **Everything happens in your browser.** There is no server: your data is only stored on your computer (localStorage).
+- **Read-only.** The page only sends read queries. The code blocks any write command, so it can't change settings, lock the device or touch the firmware.
 
-1. Abre la página en **Chrome o Edge** en un ordenador. Safari y Firefox no tienen WebHID.
-2. Enchufa el IQOS con el cable USB-C.
-3. Pulsa **Conectar IQOS** y elígelo en la lista.
-4. Espera a que lea el historial. Unas 7.000 sesiones tardan unos 15 minutos la primera vez. Las siguientes veces solo lee las nuevas.
+## How to use it
 
-## Modelos
+1. Open the page in **Chrome or Edge** on a computer. Safari and Firefox don't support WebHID.
+2. Plug in the IQOS with the USB-C cable.
+3. Click **Connect IQOS** and pick it from the list.
+4. Wait while it reads the history. About 7,000 sessions take roughly 15 minutes the first time. After that it only reads the new ones.
 
-Probado en un **IQOS ILUMA ONE**. Los ILUMA, ILUMA PRIME e ILUMA i usan el mismo protocolo según otros proyectos, pero no lo he podido comprobar con ellos. Si lo pruebas con otro modelo, abre un issue y cuéntame qué tal.
+## Models
 
-## Extra para macOS: que se actualice solo al enchufarlo
+Tested on an **IQOS ILUMA ONE**. According to other projects, the ILUMA, ILUMA PRIME and ILUMA i use the same protocol, but I haven't been able to check them. If you try it with another model, open an issue and let me know how it went.
 
-La carpeta `mac/` instala un pequeño programa que, cada vez que enchufas un IQOS al Mac, lee lo nuevo y regenera tu dashboard en `~/Library/Application Support/IQOS-Estadisticas/datos/dashboard.html`. Hace falta tener las Command Line Tools de Xcode.
+## macOS extra: update automatically when you plug it in
+
+The `mac/` folder installs a small program that, every time you plug an IQOS into your Mac, reads what's new and rebuilds your dashboard at `~/Library/Application Support/IQOS-Estadisticas/datos/dashboard.html`. It needs the Xcode Command Line Tools.
 
 ```sh
-sh mac/instalar.sh
+sh mac/install.sh
 ```
 
-## Cómo funciona
+## How it works
 
-El IQOS ILUMA aparece por USB como un dispositivo HID. Las consultas viajan en el informe `0x3F`: `3F <longitud> <trama>`. Las respuestas largas llegan troceadas en el informe `0x40`. Hay dos tipos de trama:
+Over USB, the IQOS ILUMA shows up as an HID device. Queries go out in report `0x3F`: `3F <length> <frame>`. Long responses come back split across report `0x40`. There are two kinds of frame:
 
-- **Clásica:** `red cabecera registro CRC8`.
-- **Extendida:** del historial, con CRC-16.
+- **Classic:** `net header register CRC8`.
+- **Extended:** used for the history, with a CRC-16.
 
-Los detalles están en [`PROTOCOLO.md`](PROTOCOLO.md).
+The details are in [`PROTOCOL.md`](PROTOCOL.md).
 
-## Créditos
+## Credits
 
-El protocolo lo documentaron antes otras personas, y este proyecto se basa en su trabajo:
+Other people documented the protocol first, and this project builds on their work:
 
-- [nikopol666/iqos-monitor](https://github.com/nikopol666/iqos-monitor) (MIT): registros, historial y tiempos de las caladas.
-- [tiritfurkan/iqos-bar](https://github.com/tiritfurkan/iqos-bar) (MIT): formato USB y contadores.
+- [nikopol666/iqos-monitor](https://github.com/nikopol666/iqos-monitor) (MIT): records, history and puff timings.
+- [tiritfurkan/iqos-bar](https://github.com/tiritfurkan/iqos-bar) (MIT): USB format and counters.
 - [SabriEzzine/iqos-scope](https://github.com/SabriEzzine/iqos-scope): WebHID.
-- [hauntedfail/iqos](https://github.com/hauntedfail/iqos): protocolo SCP por Bluetooth.
+- [hauntedfail/iqos](https://github.com/hauntedfail/iqos): SCP protocol over Bluetooth.
 
-## Aviso
+## Disclaimer
 
-Proyecto personal y no oficial, sin relación con Philip Morris International. IQOS, ILUMA y TEREA son marcas de sus propietarios. Se usa bajo tu responsabilidad.
+Personal, unofficial project with no connection to Philip Morris International. IQOS, ILUMA and TEREA are trademarks of their respective owners. Use it at your own risk.

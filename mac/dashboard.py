@@ -1,10 +1,11 @@
-"""Genera el dashboard (y el CSV conjunto) de TODOS los IQOS leídos en <carpeta_datos>.
+"""Builds the dashboard (and a combined CSV) for ALL the IQOS devices read into <data_dir>.
 
-Uso: python3 -I dashboard.py <carpeta_datos>
-Lee:  archivo_<serie>.txt (volcado del historial de cada IQOS), estado_<serie>.json y config.json.
-      Si existe el antiguo archivo.txt/estado.json (un solo IQOS), los renombra por su número de serie.
-Escribe: dashboard.html (app.html con los datos dentro) y sesiones.csv (todas las sesiones, con columna «iqos»).
-La plantilla app.html es la misma página que la versión web pública (iqos-stats/index.html).
+Usage: python3 -I dashboard.py <data_dir>
+Reads:  archivo_<serial>.txt (raw history dump of each IQOS), estado_<serial>.json and config.json.
+        If the old single-device archivo.txt/estado.json exist, they are renamed after their serial number.
+Writes: dashboard.html (app.html with the data embedded) and sesiones.csv (every session, with an "iqos" column).
+The app.html template is the same page as the public web version (index.html in the repo root).
+File and field names stay in Spanish so existing installs keep working.
 """
 import csv
 import json
@@ -17,7 +18,7 @@ from parsear import EPOCA, parsear  # noqa: E402
 
 D = Path(sys.argv[1])
 
-# --- migración desde la versión de un solo IQOS
+# --- migration from the single-device version
 if (D / "archivo.txt").exists() and (D / "estado.json").exists():
     serie = json.loads((D / "estado.json").read_text()).get("serie")
     if serie and not (D / f"archivo_{serie}.txt").exists():

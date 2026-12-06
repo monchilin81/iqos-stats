@@ -1,6 +1,6 @@
 #!/bin/sh
-# Instala la actualización automática en macOS: cada vez que enchufas un IQOS, lee las sesiones nuevas
-# (solo lectura) y regenera ~/Library/Application Support/IQOS-Estadisticas/datos/dashboard.html
+# Sets up automatic updates on macOS: every time you plug in an IQOS, it reads the new sessions
+# (read-only) and rebuilds ~/Library/Application Support/IQOS-Estadisticas/datos/dashboard.html
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 A="$HOME/Library/Application Support/IQOS-Estadisticas"
@@ -23,4 +23,4 @@ cat > "$PL" <<PLIST
 PLIST
 launchctl bootout "gui/$(id -u)/local.iqos-estadisticas" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PL"
-echo "Listo. Enchufa tu IQOS y abre: $A/datos/dashboard.html"
+echo "Done. Plug in your IQOS and open: $A/datos/dashboard.html"
