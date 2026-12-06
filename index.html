@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mis tereas</title>
-<meta name="description" content="Conecta tu IQOS ILUMA por USB y mira tus estadísticas. Todo se queda en tu navegador.">
+<title>My TEREAs</title>
+<meta name="description" content="Plug your IQOS ILUMA in over USB and see your usage stats. Everything stays in your browser.">
 <script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light;--bg:#f5f6f8;--surface:#fff;--text:#16181d;--text2:#626873;--grid:#eceef2;--border:#e4e7ec;
@@ -118,62 +118,95 @@ th{text-align:left;color:var(--text2);font-weight:500} td,th{padding:7px 8px 7px
 <body>
 <main>
 <header>
-  <h1>Mis tereas<small id="sub">IQOS ILUMA · estadísticas de uso</small></h1>
+  <h1><span data-i="titulo">My TEREAs</span><small id="sub" data-i="sub">IQOS ILUMA · usage stats</small></h1>
   <div class="chips" id="chips"></div>
 </header>
 
 <section id="intro" class="intro" hidden>
-  <h2>Mira cuánto fumas de verdad</h2>
-  <p>Conecta tu IQOS ILUMA al ordenador con su cable USB-C y lee el historial que guarda dentro: cada terea, cada calada y a qué hora.</p>
+  <h2 data-i="i_h">See how much you really smoke</h2>
+  <p data-i="i_p">Plug your IQOS ILUMA into your computer with its USB-C cable and read the history it keeps inside: every TEREA, every puff and what time it was.</p>
   <ol>
-    <li>Usa <b>Chrome o Edge</b> en un ordenador (hace falta WebHID).</li>
-    <li>Enchufa el IQOS con el cable USB-C.</li>
-    <li>Pulsa «Conectar IQOS» y elígelo en la lista.</li>
+    <li data-i="i_1">Use <b>Chrome or Edge</b> on a computer (it needs WebHID).</li>
+    <li data-i="i_2">Plug in the IQOS with the USB-C cable.</li>
+    <li data-i="i_3">Click “Connect IQOS” and pick it from the list.</li>
   </ol>
-  <p><button class="btn pri" id="conectar1" type="button">Conectar IQOS</button></p>
-  <p class="msg">Los datos no salen de tu navegador. La página solo lee: nunca cambia nada del aparato.</p>
-  <p class="msg err" id="nohid" hidden>Este navegador no permite conectar aparatos USB (WebHID). Prueba con Chrome o Edge en un ordenador.</p>
+  <p><button class="btn pri" id="conectar1" type="button" data-i="conectar">Connect IQOS</button></p>
+  <p class="msg" data-i="i_priv">Your data never leaves your browser. The page only reads: it never changes anything on the device.</p>
+  <p class="msg err" id="nohid" hidden data-i="nohid">This browser can't connect to USB devices (WebHID). Try Chrome or Edge on a computer.</p>
 </section>
 
 <section id="lectura" class="card" hidden>
-  <h3 id="lect-t">Leyendo el IQOS…</h3>
+  <h3 id="lect-t" data-i="leyendo">Reading your IQOS…</h3>
   <div class="prog"><i id="lect-bar"></i></div>
-  <div class="msg" id="lect-m">No lo desenchufes.</div>
+  <div class="msg" id="lect-m" data-i="nodes">Don't unplug it.</div>
 </section>
 
 <div class="toolbar" id="toolbar" hidden>
   <div class="segc" id="presets">
-    <button type="button" data-p="7">7 días</button><button type="button" data-p="30">30 días</button>
-    <button type="button" data-p="90">90 días</button><button type="button" data-p="ano">Este año</button>
-    <button type="button" data-p="12m">12 meses</button><button type="button" data-p="todo">Todo</button>
+    <button type="button" data-p="7" data-i="p7">7 days</button><button type="button" data-p="30" data-i="p30">30 days</button>
+    <button type="button" data-p="90" data-i="p90">90 days</button><button type="button" data-p="ano" data-i="pano">This year</button>
+    <button type="button" data-p="12m" data-i="p12">12 months</button><button type="button" data-p="todo" data-i="ptodo">All</button>
   </div>
-  <label>Desde <input type="date" id="desde"></label><label>hasta <input type="date" id="hasta"></label>
-  <select id="aparato" aria-label="Aparato"></select>
-  <label>Caja <input type="number" id="precio" min="0" step="0.05" aria-label="Precio de la caja"> €</label>
-  <label><input type="number" id="porcaja" min="1" step="1" aria-label="Tereas por caja"> tereas</label>
-  <button class="btn" id="conectar2" type="button" hidden>+ Conectar otro IQOS</button>
-  <button class="btn" id="csv" type="button">Descargar CSV</button>
+  <label><span data-i="desde">From</span> <input type="date" id="desde"></label><label><span data-i="hasta">to</span> <input type="date" id="hasta"></label>
+  <select id="aparato" data-ia="a_aparato" aria-label="Device"></select>
+  <label><span data-i="caja">Box</span> <input type="number" id="precio" min="0" step="0.05" data-ia="a_precio" aria-label="Box price"> €</label>
+  <label><input type="number" id="porcaja" min="1" step="1" data-ia="a_porcaja" aria-label="TEREAs per box"> <span data-i="tereas">TEREAs</span></label>
+  <button class="btn" id="conectar2" type="button" hidden data-i="otro">+ Connect another IQOS</button>
+  <button class="btn" id="csv" type="button" data-i="csv">Download CSV</button>
   <button class="btn wr" id="wrapped" type="button">✨ Wrapped</button>
 </div>
 
 <div id="app"></div>
 </main>
 <div id="tip"></div>
-<div id="wr" hidden role="dialog" aria-label="Tu año en tereas"><div class="st" id="wr-st"></div></div>
+<div id="wr" hidden role="dialog" data-ia="a_wr" aria-label="Your year in TEREAs"><div class="st" id="wr-st"></div></div>
 
 <script id="datos" type="application/json">/*DATOS*/</script>
 <script>
 "use strict";
-// ======================= utilidades =======================
-const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const DSEM=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
-const FR=[["Madrugada",0,6],["Mañana",6,12],["Tarde",12,20],["Noche",20,24]];
+// ======================= language =======================
+// English by default, Spanish if the browser is in Spanish. ?lang=es|en or the ES/EN button override it (remembered).
+const LANG=(()=>{const q=new URLSearchParams(location.search).get("lang");if(q==="es"||q==="en")return q;
+  try{const s=localStorage.getItem("idioma");if(s==="es"||s==="en")return s}catch(e){}return/^es\b/i.test(navigator.language||"")?"es":"en"})();
+const ES=LANG==="es",T=(es,en)=>ES?es:en,PC=ES?" %":"%";
+const I18N={
+ titulo:["Mis tereas","My TEREAs"],sub:["IQOS ILUMA · estadísticas de uso","IQOS ILUMA · usage stats"],
+ i_h:["Mira cuánto fumas de verdad","See how much you really smoke"],
+ i_p:["Conecta tu IQOS ILUMA al ordenador con su cable USB-C y lee el historial que guarda dentro: cada terea, cada calada y a qué hora.",
+      "Plug your IQOS ILUMA into your computer with its USB-C cable and read the history it keeps inside: every TEREA, every puff and what time it was."],
+ i_1:["Usa <b>Chrome o Edge</b> en un ordenador (hace falta WebHID).","Use <b>Chrome or Edge</b> on a computer (it needs WebHID)."],
+ i_2:["Enchufa el IQOS con el cable USB-C.","Plug in the IQOS with the USB-C cable."],
+ i_3:["Pulsa «Conectar IQOS» y elígelo en la lista.","Click “Connect IQOS” and pick it from the list."],
+ conectar:["Conectar IQOS","Connect IQOS"],
+ i_priv:["Los datos no salen de tu navegador. La página solo lee: nunca cambia nada del aparato.","Your data never leaves your browser. The page only reads: it never changes anything on the device."],
+ nohid:["Este navegador no permite conectar aparatos USB (WebHID). Prueba con Chrome o Edge en un ordenador.","This browser can't connect to USB devices (WebHID). Try Chrome or Edge on a computer."],
+ leyendo:["Leyendo el IQOS…","Reading your IQOS…"],nodes:["No lo desenchufes.","Don't unplug it."],
+ p7:["7 días","7 days"],p30:["30 días","30 days"],p90:["90 días","90 days"],pano:["Este año","This year"],p12:["12 meses","12 months"],ptodo:["Todo","All"],
+ desde:["Desde","From"],hasta:["hasta","to"],caja:["Caja","Box"],tereas:["tereas","TEREAs"],
+ otro:["+ Conectar otro IQOS","+ Connect another IQOS"],csv:["Descargar CSV","Download CSV"],
+ a_aparato:["Aparato","Device"],a_precio:["Precio de la caja","Box price"],a_porcaja:["Tereas por caja","TEREAs per box"],a_wr:["Tu año en tereas","Your year in TEREAs"],
+};
+(function aplicaIdioma(){document.documentElement.lang=LANG;document.title=T("Mis tereas","My TEREAs");
+  document.querySelectorAll("[data-i]").forEach(e=>{const v=I18N[e.dataset.i];if(v)e.innerHTML=T(...v)});
+  document.querySelectorAll("[data-ia]").forEach(e=>{const v=I18N[e.dataset.ia];if(v)e.setAttribute("aria-label",T(...v))})})();
+
+// ======================= utilities =======================
+const MESES=T(["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]);
+const MESES_L=T(["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+  ["January","February","March","April","May","June","July","August","September","October","November","December"]);
+const DSEM=T(["lunes","martes","miércoles","jueves","viernes","sábado","domingo"],["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]);
+const FR=[[T("Madrugada","Late night"),0,6],[T("Mañana","Morning"),6,12],[T("Tarde","Afternoon"),12,20],[T("Noche","Evening"),20,24]];
+const FRASE=T(["de madrugada","por la mañana","por la tarde","por la noche"],["late at night","in the morning","in the afternoon","in the evening"]);
 const EPOCA2010=1262304000;
 const $=id=>document.getElementById(id);
-function fmt(x,d=1){if(!isFinite(x))return"—";const s=Math.abs(x).toFixed(d);let[e,f]=s.split(".");e=e.replace(/\B(?=(\d{3})+(?!\d))/g,".");return(x<0?"−":"")+e+(f?","+f:"")}
+function fmt(x,d=1){if(!isFinite(x))return"—";const s=Math.abs(x).toFixed(d);let[e,f]=s.split(".");e=e.replace(/\B(?=(\d{3})+(?!\d))/g,ES?".":",");return(x<0?"−":"")+e+(f?(ES?",":".")+f:"")}
+const moneda=s=>ES?`${s} €`:`€${s}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const dkey=t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+const fecha=(d,anio=true)=>`${d.getDate()} ${MESES[d.getMonth()]}${anio?" "+d.getFullYear():""}`;   // 6 Dec 2026
+const fechaL=d=>ES?`${d.getDate()} de ${MESES_L[d.getMonth()]}`:`${MESES_L[d.getMonth()]} ${d.getDate()}`; // February 4
+const hora=t=>`${pad(t.getHours())}:${pad(t.getMinutes())}`;
 const dia0=t=>new Date(t.getFullYear(),t.getMonth(),t.getDate());
 const masDias=(t,n)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
 const difDias=(a,b)=>Math.round((dia0(b)-dia0(a))/864e5);
@@ -185,10 +218,11 @@ const mediana=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.l
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-// ======================= datos =======================
+// ======================= data =======================
 // DB = {aparatos:[{serie,modelo,firmware,caladas_total,calentamientos_total,bateria,cargando,leido,ultimo_indice}],
-//       sesiones:[[segundos_unix, caladas, duracion_s, primera_calada_s, media_entre_caladas_s, indice_aparato]],
+//       sesiones:[[unix_seconds, puffs, duration_s, first_puff_s, avg_between_puffs_s, device_index]],
 //       config:{tereas_caja, precios:[{desde,precio_caja}]}}
+// (field names stay in Spanish so data saved by older versions keeps working)
 const EMB=(()=>{const t=$("datos").textContent.trim();if(!t||t.startsWith("/*"))return null;try{return JSON.parse(t)}catch(e){return null}})();
 let DB=EMB||lsGet("iqos-db")||{aparatos:[],sesiones:[],config:{}};
 const cfgLocal=lsGet("iqos-precio");
@@ -199,9 +233,9 @@ function prepara(){SES=DB.sesiones.map(r=>({t:new Date(r[0]*1000),c:r[1],d:r[2],
 function precioTerea(t){if(!CFG.precios.length)return null;let p=CFG.precios[0].precio_caja;const k=dkey(t);for(const x of CFG.precios)if(k>=x.desde)p=x.precio_caja;return p/CFG.tereas_caja}
 const conPrecio=()=>CFG.precios.length>0&&CFG.precios.some(p=>p.precio_caja>0);
 const coste=l=>conPrecio()?l.reduce((s,x)=>s+precioTerea(x.t),0):l.length/CFG.tereas_caja;
-const euros=(x,d=0)=>conPrecio()?`${fmt(x,d)} €`:`${fmt(x,1)} cajas`;
+const euros=(x,d=0)=>conPrecio()?moneda(fmt(x,d)):`${fmt(x,1)} ${T("cajas","boxes")}`;
 
-// ======================= filtros =======================
+// ======================= filters =======================
 let F={preset:"todo",desde:null,hasta:null,aparato:"todos"};
 Object.assign(F,lsGet("iqos-filtro")||{});
 function rango(){
@@ -213,7 +247,7 @@ function rango(){
   if(a<ini0)a=ini0;if(b<a)b=a;return[a,b];
 }
 
-// ======================= gráficas SVG =======================
+// ======================= SVG charts =======================
 function escala(v){const p=[.5,1,2,3,5,10,20,25,50,100,200,250,500,1000,2000,5000].find(p=>v/p<=5)||10000;return[p,p*(Math.floor(v/p)+1)]}
 function ejes(p,izq,der,arr,h,ancho,tope,paso){let k=0;while(k*paso<=tope+1e-9){const y=arr+h-h*k*paso/tope;p.push(`<line class="grid" x1="${izq}" x2="${ancho-der}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="ax" x="${izq-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${fmt(k*paso,paso>=1?0:1)}</text>`);k++}}
 function barras(serie,o={}){
@@ -222,7 +256,7 @@ function barras(serie,o={}){
   const bw=w/serie.length,gap=bw>=6?2:1;const p=[`<svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="${esc(o.titulo||"")}">`];
   ejes(p,izq,der,arr,h,ancho,tope,paso);
   serie.forEach(([corto,largo,v],i)=>{const bh=h*v/tope,x0=izq+i*bw+gap/2,bwr=Math.max(.5,bw-gap),r=Math.min(4,bwr/2,bh);
-    const val=o.formato?o.formato(v):`${fmt(v,o.dec??0)} ${o.unidad||""}`;const extra=o.linea?` · media 7 días ${fmt(o.linea[i])}`:"";
+    const val=o.formato?o.formato(v):`${fmt(v,o.dec??0)} ${o.unidad||""}`;const extra=o.linea?` · ${T("media 7 días","7-day avg")} ${fmt(o.linea[i])}`:"";
     p.push(`<g class="m" data-tip="${esc(largo+": "+val+extra)}"><rect class="hit" x="${(izq+i*bw).toFixed(1)}" y="${arr}" width="${bw.toFixed(1)}" height="${h}"/>`);
     if(bh>0)p.push(`<path class="bar ${o.clases?o.clases[i]:(o.clase||"b1")}" d="M${x0.toFixed(1)},${arr+h} V${(arr+h-bh+r).toFixed(1)} q0,-${r.toFixed(1)} ${r.toFixed(1)},-${r.toFixed(1)} H${(x0+bwr-r).toFixed(1)} q${r.toFixed(1)},0 ${r.toFixed(1)},${r.toFixed(1)} V${arr+h} Z"/>`);
     p.push("</g>");if(corto)p.push(`<text class="ax" x="${(izq+i*bw+bw/2).toFixed(1)}" y="${alto-6}" text-anchor="middle">${esc(corto)}</text>`)});
@@ -240,19 +274,19 @@ function area(puntos,titulo){
   const cada=n>400?[0,6]:n>60?[0]:null;
   puntos.forEach(([d],i)=>{if(cada?d.getDate()===1&&(n>400?[0,6].includes(d.getMonth()):true):i%Math.ceil(n/6)===0)p.push(`<text class="ax" x="${xy[i][0].toFixed(1)}" y="${alto-6}" text-anchor="middle">${d.getDate()===1?MESES[d.getMonth()]+" "+String(d.getFullYear()).slice(2):d.getDate()+" "+MESES[d.getMonth()]}</text>`)});
   const ph=Math.max(1,Math.floor(n/120));for(let i=0;i<n;i+=ph){const[d,v]=puntos[i];const x0=izq+w*i/(n-1);
-    p.push(`<rect class="hit m" x="${(x0-w*ph/n/2).toFixed(1)}" y="${arr}" width="${(w*ph/n).toFixed(1)}" height="${h}" data-tip="${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}: ${esc(euros(v))} acumulados"/>`)}
+    p.push(`<rect class="hit m" x="${(x0-w*ph/n/2).toFixed(1)}" y="${arr}" width="${(w*ph/n).toFixed(1)}" height="${h}" data-tip="${fecha(d)}: ${esc(euros(v))} ${T("acumulados","so far")}"/>`)}
   const[x,y]=xy.at(-1);p.push(`<circle class="dot3" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><text class="reft" x="${(x-10).toFixed(1)}" y="${(y-10).toFixed(1)}" text-anchor="end">${esc(euros(puntos.at(-1)[1]))}</text></svg>`);
   return p.join("");
 }
 
-// ======================= cálculo y pintado =======================
+// ======================= stats and rendering =======================
 function render(){
   prepara();
   const hay=SES.length>0;
   $("intro").hidden=hay||!!EMB;$("toolbar").hidden=!hay;
-  if(!hay){$("app").innerHTML=EMB?'<p class="msg">Todavía no hay datos.</p>':"";pintaChips();return}
-  // selector de aparatos
-  const sel=$("aparato");const opts=['<option value="todos">Todos los IQOS</option>',...DB.aparatos.map((a,i)=>`<option value="${i}">${esc(a.modelo||"IQOS")} · ${esc(String(a.serie).slice(-4))}</option>`)];
+  if(!hay){$("app").innerHTML=EMB?`<p class="msg">${T("Todavía no hay datos.","No data yet.")}</p>`:"";pintaChips();return}
+  // device picker
+  const sel=$("aparato");const opts=[`<option value="todos">${T("Todos los IQOS","All IQOS devices")}</option>`,...DB.aparatos.map((a,i)=>`<option value="${i}">${esc(a.modelo||"IQOS")} · ${esc(String(a.serie).slice(-4))}</option>`)];
   sel.innerHTML=opts.join("");sel.value=F.aparato;if(sel.value!==String(F.aparato)){F.aparato="todos";sel.value="todos"}
   sel.hidden=DB.aparatos.length<2;
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===F.preset)));
@@ -264,7 +298,7 @@ function render(){
   const hoy=dia0(new Date());
   const delAparato=SES.filter(s=>F.aparato==="todos"||s.a===+F.aparato);
   const enRango=s=>s.t>=ini&&s.t<masDias(fin,1);
-  const todasP=delAparato.filter(enRango);           // incluye calentadas sin calada
+  const todasP=delAparato.filter(enRango);           // includes heat-ups with no puff
   const S=todasP.filter(s=>s.c>0), AB=todasP.filter(s=>s.c===0);
   const TODO=delAparato.filter(s=>s.c>0);
   const nd=difDias(ini,fin)+1;
@@ -274,25 +308,26 @@ function render(){
   const v7=TODO.filter(s=>s.t>=masDias(hoy,-6)),v30=TODO.filter(s=>s.t>=masDias(hoy,-29));
   const m7=v7.length/7,m30=v30.length/30;
   const ultimo=TODO.at(-1);
-  const etiquetaRango=F.preset==="todo"?"todo el historial":`del ${ini.getDate()} ${MESES[ini.getMonth()]} ${ini.getFullYear()} al ${fin.getDate()} ${MESES[fin.getMonth()]} ${fin.getFullYear()}`;
+  const etiquetaRango=F.preset==="todo"?T("todo el historial","your whole history"):T(`del ${fecha(ini)} al ${fecha(fin)}`,`${fecha(ini)} – ${fecha(fin)}`);
 
-  // ---- hábitos del periodo
+  // ---- habits in the period
   const H=habitos(S,nd,ini),HT=habitos(TODO,Math.max(1,difDias(TODO[0]?.t||hoy,hoy)+1),TODO[0]?dia0(TODO[0].t):hoy);
   const fTop=H.franjas.indexOf(Math.max(...H.franjas)),dTop=H.dsem.indexOf(Math.max(...H.dsem));
+  const pri=H.primero!=null?hm(H.primero):"—",ulti=H.ultimo!=null?hm(H.ultimo):"—";
   const rasgos=[
-    ["Intensidad",`${fmt(S.length/nd)} tereas al día en el periodo · ${fmt(m7)} los últimos 7 días`],
-    ["Frecuencia",`la usas ${fmt(H.pctDias,0)} de cada 100 días · los días que fumas, unas ${fmt(H.tipico,0)}`],
-    ["Cuándo",`sobre todo de ${FR[fTop][0].toLowerCase()} (${fmt(H.franjas[fTop],0)} %) · más los ${DSEM[dTop]}`],
-    ["Tu jornada",`primera hacia las ${H.primero!=null?hm(H.primero):"—"}, última hacia las ${H.ultimo!=null?hm(H.ultimo):"—"}`],
-    ["Encadenas",`${fmt(H.enc,0)} % empiezan menos de 15 min después de acabar la anterior`],
-    ["Cómo fumas",`${fmt(H.caladas)} caladas por terea, una cada ${fmt(H.gap,0)} s · ${fmt(H.apur,0)} % hasta el final`],
-    ["Fin de semana",`${fmt(H.fin)} al día frente a ${fmt(H.lab)} entre semana`],
+    [T("Intensidad","Intensity"),T(`${fmt(S.length/nd)} tereas al día en el periodo · ${fmt(m7)} los últimos 7 días`,`${fmt(S.length/nd)} TEREAs a day in this period · ${fmt(m7)} over the last 7 days`)],
+    [T("Frecuencia","Frequency"),T(`la usas ${fmt(H.pctDias,0)} de cada 100 días · los días que fumas, unas ${fmt(H.tipico,0)}`,`you use it ${fmt(H.pctDias,0)} days out of 100 · on days you smoke, about ${fmt(H.tipico,0)}`)],
+    [T("Cuándo","When"),T(`sobre todo ${FRASE[fTop]} (${fmt(H.franjas[fTop],0)} %) · más los ${DSEM[dTop]}`,`mostly ${FRASE[fTop]} (${fmt(H.franjas[fTop],0)}%) · most on ${DSEM[dTop]}s`)],
+    [T("Tu jornada","Your day"),T(`primera hacia las ${pri}, última hacia las ${ulti}`,`first one around ${pri}, last one around ${ulti}`)],
+    [T("Encadenas","Back-to-back"),T(`${fmt(H.enc,0)} % empiezan menos de 15 min después de acabar la anterior`,`${fmt(H.enc,0)}% start less than 15 min after the previous one ended`)],
+    [T("Cómo fumas","How you smoke"),T(`${fmt(H.caladas)} caladas por terea, una cada ${fmt(H.gap,0)} s · ${fmt(H.apur,0)} % hasta el final`,`${fmt(H.caladas)} puffs per TEREA, one every ${fmt(H.gap,0)} s · ${fmt(H.apur,0)}% smoked to the end`)],
+    [T("Fin de semana","Weekends"),T(`${fmt(H.fin)} al día frente a ${fmt(H.lab)} entre semana`,`${fmt(H.fin)} a day vs ${fmt(H.lab)} on weekdays`)],
   ];
 
-  // ---- dinero
+  // ---- money
   const meses=[];{let y=ini.getFullYear(),m=ini.getMonth();while(y<fin.getFullYear()||(y===fin.getFullYear()&&m<=fin.getMonth())){
     const l=S.filter(s=>s.t.getFullYear()===y&&s.t.getMonth()===m);meses.push([[0,6].includes(m)||meses.length===0?`${MESES[m]} ${String(y).slice(2)}`:"",`${MESES[m]} ${y}`,coste(l)]);m++;if(m===12){y++;m=0}}}
-  if(meses.length>24)meses.forEach((x,i)=>{if(i>0&&!/^(ene|jul)/.test(x[0]))x[0]=""});
+  if(meses.length>24)meses.forEach((x,i)=>{if(i>0&&!(x[0].startsWith(MESES[0])||x[0].startsWith(MESES[6])))x[0]=""});
   const mediaMes=meses.length>1?media(meses.map(x=>x[2])):0;
   const mesTop=meses.reduce((a,b)=>b[2]>a[2]?b:a,meses[0]);
   const cDia=new Map();for(const s of S){const k=dkey(s.t);cDia.set(k,(cDia.get(k)||0)+coste([s]))}
@@ -301,92 +336,99 @@ function render(){
   const filasAnio=Object.keys(anios).sort().reverse().map(y=>{const l=anios[y];const a=new Date(Math.max(new Date(+y,0,1),ini)),b=new Date(Math.min(new Date(+y,11,31),fin));const n=difDias(a,b)+1;
     return`<tr><td>${y}</td><td>${fmt(l.length,0)}</td><td>${fmt(l.length/n)}</td><td>${fmt(l.length/CFG.tereas_caja,0)}</td><td><b>${esc(euros(coste(l)))}</b></td></tr>`}).join("");
 
-  // ---- ritmo
+  // ---- pace
   let gRitmo,tRitmo,pRitmo;
-  if(nd<=120){const serie=[],mov=[];for(let k=0;k<nd;k++){const d=masDias(ini,k);serie.push([wd(d)===0&&nd>10||nd<=10?`${d.getDate()} ${MESES[d.getMonth()]}`:"",`${DSEM[wd(d)]} ${d.getDate()} ${MESES[d.getMonth()]}`,porDia.get(dkey(d))||0]);
+  if(nd<=120){const serie=[],mov=[];for(let k=0;k<nd;k++){const d=masDias(ini,k);serie.push([wd(d)===0&&nd>10||nd<=10?fecha(d,false):"",`${DSEM[wd(d)]} ${fecha(d,false)}`,porDia.get(dkey(d))||0]);
       let s7=0;for(let j=0;j<7;j++)s7+=porDiaTodo.get(dkey(masDias(d,-j)))||0;mov.push(s7/7)}
-    gRitmo=barras(serie,{titulo:"Tereas por día",unidad:"tereas",clase:"b1",linea:mov,lineaTxt:"media 7 días"});tRitmo="Tereas por día";pRitmo="Barras: cada día. Línea: media de los 7 días anteriores.";}
+    tRitmo=T("Tereas por día","TEREAs per day");gRitmo=barras(serie,{titulo:tRitmo,unidad:T("tereas","TEREAs"),clase:"b1",linea:mov,lineaTxt:T("media 7 días","7-day avg")});
+    pRitmo=T("Barras: cada día. Línea: media de los 7 días anteriores.","Bars: each day. Line: average of the previous 7 days.");}
   else{const serie=[];let d=masDias(ini,-wd(ini));while(d<=fin){let n=0,dd=0;for(let j=0;j<7;j++){const x=masDias(d,j);if(x>=ini&&x<=fin){n+=porDia.get(dkey(x))||0;dd++}}
-      serie.push([d.getDate()<=7&&[0,6].includes(d.getMonth())?`${MESES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`:"",`semana del ${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`,n/Math.max(1,dd)]);d=masDias(d,7)}
-    gRitmo=barras(serie,{titulo:"Tereas al día por semana",unidad:"tereas/día",dec:1,clase:"b1"});tRitmo="Tereas al día, media de cada semana";pRitmo="Cada barra es una semana.";}
-  // calendario: último año hasta el final del rango
+      serie.push([d.getDate()<=7&&[0,6].includes(d.getMonth())?`${MESES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`:"",T("semana del ","week of ")+fecha(d),n/Math.max(1,dd)]);d=masDias(d,7)}
+    gRitmo=barras(serie,{titulo:T("Tereas al día por semana","TEREAs a day per week"),unidad:T("tereas/día","TEREAs/day"),dec:1,clase:"b1"});
+    tRitmo=T("Tereas al día, media de cada semana","TEREAs a day, weekly average");pRitmo=T("Cada barra es una semana.","Each bar is one week.");}
+  // calendar: the last year up to the end of the range
   let c0=masDias(fin,-364);c0=masDias(c0,-wd(c0));const vals=[];for(let d=c0;d<=fin;d=masDias(d,1))vals.push([d,porDiaTodo.get(dkey(d))||0]);
   const nz=vals.map(v=>v[1]).filter(v=>v).sort((a,b)=>a-b);const cortes=nz.length?[1,nz[Math.floor(nz.length*.25)],nz[Math.floor(nz.length*.5)],nz[Math.floor(nz.length*.75)]]:[1,2,3,4];
-  const cel=13,sp=3,sem=Math.ceil(vals.length/7);const cal=[`<svg viewBox="0 0 ${34+sem*(cel+sp)} ${22+7*(cel+sp)}" class="cal" role="img" aria-label="Calendario">`];
+  const cel=13,sp=3,sem=Math.ceil(vals.length/7);const cal=[`<svg viewBox="0 0 ${34+sem*(cel+sp)} ${22+7*(cel+sp)}" class="cal" role="img" aria-label="${T("Calendario","Calendar")}">`];
   [0,2,4,6].forEach(i=>cal.push(`<text class="ax" x="0" y="${22+i*(cel+sp)+10}">${DSEM[i].slice(0,3)}</text>`));
   let mp=null;vals.forEach(([d,v],k)=>{const x=34+Math.floor(k/7)*(cel+sp),y=22+(k%7)*(cel+sp);if(k%7===0&&d.getMonth()!==mp){cal.push(`<text class="ax" x="${x}" y="12">${MESES[d.getMonth()]}</text>`);mp=d.getMonth()}
-    const lv=cortes.filter(c=>v>=c).length,dentro=d>=ini&&d<=fin;cal.push(`<rect class="${lv?"h1-"+lv:"h0"} m" x="${x}" y="${y}" width="${cel}" height="${cel}" rx="3" ${dentro?"":'opacity=".35"'} data-tip="${DSEM[wd(d)]} ${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}: ${v} tereas"/>`)});
+    const lv=cortes.filter(c=>v>=c).length,dentro=d>=ini&&d<=fin;cal.push(`<rect class="${lv?"h1-"+lv:"h0"} m" x="${x}" y="${y}" width="${cel}" height="${cel}" rx="3" ${dentro?"":'opacity=".35"'} data-tip="${DSEM[wd(d)]} ${fecha(d)}: ${v} ${T("tereas","TEREAs")}"/>`)});
   cal.push("</svg>");
   const record=[...porDia.entries()].reduce((a,b)=>b[1]>a[1]?b:a,["",0]);
   let racha=0,r=0;for(let d=new Date(ini);d<=fin&&d<hoy;d=masDias(d,1)){r=(porDia.get(dkey(d))||0)?0:r+1;racha=Math.max(racha,r)}
   const diasSin=nd-porDia.size;
+  const recTxt=record[1]?(()=>{const d=new Date(record[0]+"T00:00");return T(` Récord del periodo: ${record[1]} el ${fechaL(d)} de ${d.getFullYear()}.`,` Record for the period: ${record[1]} on ${fechaL(d)}, ${d.getFullYear()}.`)})():"";
 
-  // ---- hábitos: gráficas
-  const gHoras=barras([...Array(24)].map((_,h)=>[h%3===0?h+"h":"",`${h}:00–${h}:59 (${FR[franja(h)][0].toLowerCase()})`,(H.horas[h]||0)/nd]),{titulo:"Día típico",unidad:"tereas/día",dec:2,clases:[...Array(24)].map((_,h)=>"f"+franja(h)),ancho:520,alto:220});
-  const gDsem=barras(H.dsem.map((v,d)=>[DSEM[d].slice(0,3),DSEM[d],v]),{titulo:"Día de la semana",unidad:"tereas/día",dec:1,clase:"b7",ancho:380,alto:220});
-  const stack=H.franjas.map((v,i)=>`<div class="f${i}bg" style="flex:${Math.max(.001,v)}" data-tip="${FR[i][0]} (${FR[i][1]}–${FR[i][2]} h): ${fmt(v,0)} % de las tereas"></div>`).join("");
-  const ley=H.franjas.map((v,i)=>`<span class="lg"><span class="sw f${i}bg"></span>${FR[i][0]} <b>${fmt(v,0)} %</b><span class="vs">(siempre: ${fmt(HT.franjas[i],0)} %)</span></span>`).join("");
+  // ---- habits: charts
+  const gHoras=barras([...Array(24)].map((_,h)=>[h%3===0?h+"h":"",`${h}:00–${h}:59 (${FR[franja(h)][0].toLowerCase()})`,(H.horas[h]||0)/nd]),{titulo:T("Día típico","Typical day"),unidad:T("tereas/día","TEREAs/day"),dec:2,clases:[...Array(24)].map((_,h)=>"f"+franja(h)),ancho:520,alto:220});
+  const gDsem=barras(H.dsem.map((v,d)=>[DSEM[d].slice(0,3),DSEM[d],v]),{titulo:T("Día de la semana","Day of the week"),unidad:T("tereas/día","TEREAs/day"),dec:1,clase:"b7",ancho:380,alto:220});
+  const stack=H.franjas.map((v,i)=>`<div class="f${i}bg" style="flex:${Math.max(.001,v)}" data-tip="${FR[i][0]} (${FR[i][1]}–${FR[i][2]} h): ${fmt(v,0)}${PC} ${T("de las tereas","of TEREAs")}"></div>`).join("");
+  const ley=H.franjas.map((v,i)=>`<span class="lg"><span class="sw f${i}bg"></span>${FR[i][0]} <b>${fmt(v,0)}${PC}</b><span class="vs">(${T("siempre","all-time")}: ${fmt(HT.franjas[i],0)}${PC})</span></span>`).join("");
   const ndw=[0,0,0,0,0,0,0];for(let k=0;k<nd;k++)ndw[wd(masDias(ini,k))]++;
   const hmc={};for(const s of S){const k=wd(s.t)*24+s.t.getHours();hmc[k]=(hmc[k]||0)+1}
   const hmv=Object.fromEntries(Object.entries(hmc).map(([k,v])=>[k,v/Math.max(1,ndw[Math.floor(k/24)])]));const mx=Math.max(...Object.values(hmv),1e-9);
-  const ch=20,cw=28;const ghm=[`<svg viewBox="0 0 ${40+24*cw} ${20+7*ch}" role="img" aria-label="Hora y día">`];
+  const ch=20,cw=28;const ghm=[`<svg viewBox="0 0 ${40+24*cw} ${20+7*ch}" role="img" aria-label="${T("Hora y día","Hour and day")}">`];
   for(let h=0;h<24;h+=3)ghm.push(`<text class="ax" x="${40+h*cw+cw/2}" y="12" text-anchor="middle">${h}h</text>`);
   for(let d=0;d<7;d++){ghm.push(`<text class="ax" x="0" y="${20+d*ch+14}">${DSEM[d].slice(0,3)}</text>`);for(let h=0;h<24;h++){const v=hmv[d*24+h]||0;const lv=v?Math.min(4,1+Math.floor(3*v/mx)):0;
-    ghm.push(`<rect class="${lv?"h7-"+lv:"h0"} m" x="${40+h*cw+1}" y="${20+d*ch+1}" width="${cw-2}" height="${ch-2}" rx="3" data-tip="${DSEM[d]} ${h}:00–${h}:59: ${fmt(v,2)} tereas de media"/>`)}}
+    ghm.push(`<rect class="${lv?"h7-"+lv:"h0"} m" x="${40+h*cw+1}" y="${20+d*ch+1}" width="${cw-2}" height="${ch-2}" rx="3" data-tip="${DSEM[d]} ${h}:00–${h}:59: ${fmt(v,2)} ${T("tereas de media","TEREAs on average")}"/>`)}}
   ghm.push("</svg>");
-  const ult=S.slice(-10).reverse().map(s=>`<tr><td>${pad(s.t.getDate())}/${pad(s.t.getMonth()+1)}/${String(s.t.getFullYear()).slice(2)} ${pad(s.t.getHours())}:${pad(s.t.getMinutes())}</td><td>${s.c}</td><td>${fmt(s.d/60)} min</td>${DB.aparatos.length>1?`<td>${esc(String(DB.aparatos[s.a]?.serie||"").slice(-4))}</td>`:""}</tr>`).join("");
-  const precioTxt=conPrecio()?`${fmt(CFG.precios.at(-1).precio_caja,2)} € la caja de ${CFG.tereas_caja}`:"pon el precio de la caja arriba para verlo en euros";
-  const delta=(v,b)=>{if(!b)return"";const x=(v-b)/b*100;return`<span class="pill ${x>=0?"up":"down"}">${x>=0?"▲":"▼"} ${fmt(Math.abs(x),0)} %</span>`};
-  const pTitulo=F.preset==="todo"?"En total":"En el periodo";
+  const ult=S.slice(-10).reverse().map(s=>`<tr><td>${fecha(s.t,false)} ${String(s.t.getFullYear()).slice(2)} ${hora(s.t)}</td><td>${s.c}</td><td>${fmt(s.d/60)} min</td>${DB.aparatos.length>1?`<td>${esc(String(DB.aparatos[s.a]?.serie||"").slice(-4))}</td>`:""}</tr>`).join("");
+  const precioTxt=conPrecio()?T(`${moneda(fmt(CFG.precios.at(-1).precio_caja,2))} la caja de ${CFG.tereas_caja}`,`${moneda(fmt(CFG.precios.at(-1).precio_caja,2))} per box of ${CFG.tereas_caja}`)
+    :T("pon el precio de la caja arriba para verlo en euros","enter the box price above to see it in euros");
+  const delta=(v,b)=>{if(!b)return"";const x=(v-b)/b*100;return`<span class="pill ${x>=0?"up":"down"}">${x>=0?"▲":"▼"} ${fmt(Math.abs(x),0)}${PC}</span>`};
+  const todo=F.preset==="todo",pTitulo=todo?T("En total","Total"):T("En el periodo","In this period");
+  const siempre=T("siempre: ","all-time: "),enPer=T("en el periodo","in this period");
+  const ultTxt=ultimo?T("última a las ","last one at ")+hora(ultimo.t)+(dkey(ultimo.t)!==dkey(hoy)?T(" del "," on ")+fecha(ultimo.t,false):""):"";
 
   $("app").innerHTML=`
 <div class="kpis">
- <div class="kpi"><div class="ic i1">◷</div><div class="l">Hoy</div><div class="v">${sHoy.length}<span>tereas</span></div><div class="d">${ultimo?`última a las ${pad(ultimo.t.getHours())}:${pad(ultimo.t.getMinutes())}${dkey(ultimo.t)!==dkey(hoy)?" del "+pad(ultimo.t.getDate())+"/"+pad(ultimo.t.getMonth()+1):""}`:""}</div></div>
- <div class="kpi"><div class="ic i2">↗</div><div class="l">Últimos 7 días</div><div class="v">${fmt(m7)}<span>al día</span></div><div class="d">${delta(m7,m30)}frente a los últimos 30 días</div></div>
- <div class="kpi"><div class="ic i1">▦</div><div class="l">${pTitulo}</div><div class="v">${fmt(S.length,0)}<span>tereas</span></div><div class="d">${fmt(S.length/nd)} al día · ${etiquetaRango}</div></div>
- <div class="kpi"><div class="ic i3">€</div><div class="l">Gastado ${F.preset==="todo"?"en total":"en el periodo"}</div><div class="v">${esc(euros(coste(S)))}</div><div class="d">${fmt(S.length/CFG.tereas_caja,0)} cajas</div></div>
+ <div class="kpi"><div class="ic i1">◷</div><div class="l">${T("Hoy","Today")}</div><div class="v">${sHoy.length}<span>${T("tereas","TEREAs")}</span></div><div class="d">${ultTxt}</div></div>
+ <div class="kpi"><div class="ic i2">↗</div><div class="l">${T("Últimos 7 días","Last 7 days")}</div><div class="v">${fmt(m7)}<span>${T("al día","a day")}</span></div><div class="d">${delta(m7,m30)}${T("frente a los últimos 30 días","vs the last 30 days")}</div></div>
+ <div class="kpi"><div class="ic i1">▦</div><div class="l">${pTitulo}</div><div class="v">${fmt(S.length,0)}<span>${T("tereas","TEREAs")}</span></div><div class="d">${fmt(S.length/nd)} ${T("al día","a day")} · ${etiquetaRango}</div></div>
+ <div class="kpi"><div class="ic i3">€</div><div class="l">${todo?T("Gastado en total","Spent in total"):T("Gastado en el periodo","Spent in this period")}</div><div class="v">${esc(euros(coste(S)))}</div><div class="d">${fmt(S.length/CFG.tereas_caja,0)} ${T("cajas","boxes")}</div></div>
 </div>
-<div class="card perfil"><h2>Tus hábitos</h2><p>Retrato de ${etiquetaRango}, sacado de tus propias sesiones.</p>
+<div class="card perfil"><h2>${T("Tus hábitos","Your habits")}</h2><p>${T(`Retrato de ${etiquetaRango}, sacado de tus propias sesiones.`,`A portrait of ${etiquetaRango}, built from your own sessions.`)}</p>
  <div class="rasgos">${rasgos.map(([a,b])=>`<div class="rasgo"><div class="rl">${esc(a)}</div><div class="rv">${esc(b)}</div></div>`).join("")}</div></div>
 
-<div class="sec"><span class="dot" style="background:var(--c3)"></span><h2>Dinero</h2><p>· ${esc(precioTxt)}</p></div>
+<div class="sec"><span class="dot" style="background:var(--c3)"></span><h2>${T("Dinero","Money")}</h2><p>· ${esc(precioTxt)}</p></div>
 <div class="tiles">
  <div class="tile"><div class="l">${pTitulo}</div><div class="v">${esc(euros(coste(S)))}</div></div>
- <div class="tile"><div class="l">Media al mes</div><div class="v">${esc(euros(coste(S)/Math.max(1,nd/30.44)))}</div></div>
- <div class="tile"><div class="l">Al año a este ritmo</div><div class="v">${esc(euros(coste(S)/nd*365))}</div><div class="d">según el periodo elegido</div></div>
- <div class="tile"><div class="l">Mes más caro</div><div class="v">${esc(euros(mesTop?mesTop[2]:0))}</div><div class="d">${mesTop?mesTop[1]:""}</div></div>
+ <div class="tile"><div class="l">${T("Media al mes","Monthly average")}</div><div class="v">${esc(euros(coste(S)/Math.max(1,nd/30.44)))}</div></div>
+ <div class="tile"><div class="l">${T("Al año a este ritmo","Per year at this rate")}</div><div class="v">${esc(euros(coste(S)/nd*365))}</div><div class="d">${T("según el periodo elegido","based on the selected period")}</div></div>
+ <div class="tile"><div class="l">${T("Mes más caro","Most expensive month")}</div><div class="v">${esc(euros(mesTop?mesTop[2]:0))}</div><div class="d">${mesTop?mesTop[1]:""}</div></div>
 </div>
-${meses.length>1?`<div class="card"><h3>Gasto por mes</h3><p>La línea discontinua es la media de los meses del periodo.</p>${barras(meses,{titulo:"Gasto por mes",clase:"b3",ref:mediaMes,refTxt:"media: "+euros(mediaMes),formato:v=>euros(v,v<10?2:0)})}</div>`:""}
+${meses.length>1?`<div class="card"><h3>${T("Gasto por mes","Spending per month")}</h3><p>${T("La línea discontinua es la media de los meses del periodo.","The dashed line is the average month in this period.")}</p>${barras(meses,{titulo:T("Gasto por mes","Spending per month"),clase:"b3",ref:mediaMes,refTxt:T("media: ","average: ")+euros(mediaMes),formato:v=>euros(v,v<10?2:0)})}</div>`:""}
 <div class="two">
- <div class="card"><h3>Gasto acumulado</h3><p>Lo que llevas gastado, día a día.</p>${area(acum,"Gasto acumulado")}</div>
- <div class="card"><h3>Por año</h3><p>Tereas, cajas y gasto de cada año.</p><table><tr><th>Año</th><th>Tereas</th><th>Al día</th><th>Cajas</th><th>Gasto</th></tr>${filasAnio}</table></div>
+ <div class="card"><h3>${T("Gasto acumulado","Cumulative spending")}</h3><p>${T("Lo que llevas gastado, día a día.","What you've spent so far, day by day.")}</p>${area(acum,T("Gasto acumulado","Cumulative spending"))}</div>
+ <div class="card"><h3>${T("Por año","By year")}</h3><p>${T("Tereas, cajas y gasto de cada año.","TEREAs, boxes and spending for each year.")}</p><table><tr><th>${T("Año","Year")}</th><th>${T("Tereas","TEREAs")}</th><th>${T("Al día","Per day")}</th><th>${T("Cajas","Boxes")}</th><th>${T("Gasto","Spent")}</th></tr>${filasAnio}</table></div>
 </div>
 
-<div class="sec"><span class="dot" style="background:var(--c1)"></span><h2>Ritmo</h2><p>· cuánto fumas y cómo va cambiando</p></div>
+<div class="sec"><span class="dot" style="background:var(--c1)"></span><h2>${T("Ritmo","Pace")}</h2><p>· ${T("cuánto fumas y cómo va cambiando","how much you smoke and how it's changing")}</p></div>
 <div class="card"><h3>${tRitmo}</h3><p>${pRitmo}</p>${gRitmo}</div>
-<div class="card"><h3>Un año, día a día</h3><p>Cuanto más intenso el azul, más tereas ese día. Lo que queda fuera del periodo sale más claro.${record[1]?` Récord del periodo: ${record[1]} el ${new Date(record[0]+"T00:00").getDate()} de ${MESES[new Date(record[0]+"T00:00").getMonth()]} de ${record[0].slice(0,4)}.`:""}</p>
+<div class="card"><h3>${T("Un año, día a día","One year, day by day")}</h3><p>${T("Cuanto más intenso el azul, más tereas ese día. Lo que queda fuera del periodo sale más claro.","The deeper the blue, the more TEREAs that day. Days outside the period are faded.")}${recTxt}</p>
  <div class="scroll">${cal.join("")}</div>
- <div class="ley">menos ${["var(--empty)","color-mix(in oklab,var(--c1) 28%,var(--empty))","color-mix(in oklab,var(--c1) 52%,var(--empty))","color-mix(in oklab,var(--c1) 76%,var(--empty))","var(--c1)"].map(c=>`<span class="sw" style="background:${c}"></span>`).join("")} más · días sin fumar en el periodo: ${diasSin} de ${nd} · racha más larga sin fumar: ${racha} días</div></div>
+ <div class="ley">${T("menos","less")} ${["var(--empty)","color-mix(in oklab,var(--c1) 28%,var(--empty))","color-mix(in oklab,var(--c1) 52%,var(--empty))","color-mix(in oklab,var(--c1) 76%,var(--empty))","var(--c1)"].map(c=>`<span class="sw" style="background:${c}"></span>`).join("")} ${T("más","more")} · ${T("días sin fumar en el periodo","smoke-free days in this period")}: ${diasSin} ${T("de","of")} ${nd} · ${T("racha más larga sin fumar","longest smoke-free streak")}: ${racha} ${T("días","days")}</div></div>
 
-<div class="sec"><span class="dot" style="background:var(--c7)"></span><h2>Cuándo y cómo</h2><p>· ${esc(etiquetaRango)}</p></div>
-<div class="card"><h3>En qué momento del día</h3><p>Reparto de tus tereas por franjas. Entre paréntesis, todo tu historial.</p><div class="stack">${stack}</div><div class="lgs">${ley}</div></div>
+<div class="sec"><span class="dot" style="background:var(--c7)"></span><h2>${T("Cuándo y cómo","When and how")}</h2><p>· ${esc(etiquetaRango)}</p></div>
+<div class="card"><h3>${T("En qué momento del día","Time of day")}</h3><p>${T("Reparto de tus tereas por franjas. Entre paréntesis, todo tu historial.","How your TEREAs split across the day. In brackets, your whole history.")}</p><div class="stack">${stack}</div><div class="lgs">${ley}</div></div>
 <div class="two">
- <div class="card"><h3>Tu día típico</h3><p>Media de tereas al día en cada hora, con el color de su franja.</p>${gHoras}</div>
- <div class="card"><h3>Por día de la semana</h3><p>Media de tereas al día.</p>${gDsem}</div>
+ <div class="card"><h3>${T("Tu día típico","Your typical day")}</h3><p>${T("Media de tereas al día en cada hora, con el color de su franja.","Average TEREAs per day at each hour, coloured by time of day.")}</p>${gHoras}</div>
+ <div class="card"><h3>${T("Por día de la semana","By day of the week")}</h3><p>${T("Media de tereas al día.","Average TEREAs per day.")}</p>${gDsem}</div>
 </div>
-<div class="card"><h3>Hora × día</h3><p>Dónde se concentra tu consumo. Más intenso = más tereas.</p>${ghm.join("")}</div>
+<div class="card"><h3>${T("Hora × día","Hour × day")}</h3><p>${T("Dónde se concentra tu consumo. Más intenso = más tereas.","Where your smoking clusters. Darker = more TEREAs.")}</p>${ghm.join("")}</div>
 <div class="two">
  <div><div class="tiles t2">
-  <div class="tile"><div class="l">Caladas por terea</div><div class="v">${fmt(H.caladas)}<span>de 14</span></div><div class="d">siempre: ${fmt(HT.caladas)}</div></div>
-  <div class="tile"><div class="l">Una calada cada</div><div class="v">${fmt(H.gap,0)}<span>s</span></div><div class="d">primera a los ${fmt(H.primera,0)} s de calentar</div></div>
-  <div class="tile"><div class="l">Hasta el final</div><div class="v">${fmt(H.apur,0)}<span>%</span></div><div class="d">siempre: ${fmt(HT.apur,0)} %</div></div>
-  <div class="tile"><div class="l">Encadenadas</div><div class="v">${fmt(H.enc,0)}<span>%</span></div><div class="d">siempre: ${fmt(HT.enc,0)} %</div></div>
-  <div class="tile"><div class="l">Calentadas sin fumar</div><div class="v">${AB.length}</div><div class="d">en el periodo</div></div>
-  <div class="tile"><div class="l">Caladas</div><div class="v">${fmt(S.reduce((s,x)=>s+x.c,0),0)}</div><div class="d">en el periodo</div></div>
+  <div class="tile"><div class="l">${T("Caladas por terea","Puffs per TEREA")}</div><div class="v">${fmt(H.caladas)}<span>${T("de 14","of 14")}</span></div><div class="d">${siempre}${fmt(HT.caladas)}</div></div>
+  <div class="tile"><div class="l">${T("Una calada cada","One puff every")}</div><div class="v">${fmt(H.gap,0)}<span>s</span></div><div class="d">${T(`primera a los ${fmt(H.primera,0)} s de calentar`,`first one ${fmt(H.primera,0)} s after heating`)}</div></div>
+  <div class="tile"><div class="l">${T("Hasta el final","Smoked to the end")}</div><div class="v">${fmt(H.apur,0)}<span>%</span></div><div class="d">${siempre}${fmt(HT.apur,0)}${PC}</div></div>
+  <div class="tile"><div class="l">${T("Encadenadas","Back-to-back")}</div><div class="v">${fmt(H.enc,0)}<span>%</span></div><div class="d">${siempre}${fmt(HT.enc,0)}${PC}</div></div>
+  <div class="tile"><div class="l">${T("Calentadas sin fumar","Heated, never puffed")}</div><div class="v">${AB.length}</div><div class="d">${enPer}</div></div>
+  <div class="tile"><div class="l">${T("Caladas","Puffs")}</div><div class="v">${fmt(S.reduce((s,x)=>s+x.c,0),0)}</div><div class="d">${enPer}</div></div>
  </div></div>
- <div class="card"><h3>Últimas sesiones</h3><p>Duración: desde que calienta hasta la última calada.</p><table><tr><th>Inicio</th><th>Caladas</th><th>Duración</th>${DB.aparatos.length>1?"<th>IQOS</th>":""}</tr>${ult}</table></div>
+ <div class="card"><h3>${T("Últimas sesiones","Latest sessions")}</h3><p>${T("Duración: desde que calienta hasta la última calada.","Duration: from heat-up to the last puff.")}</p><table><tr><th>${T("Inicio","Start")}</th><th>${T("Caladas","Puffs")}</th><th>${T("Duración","Duration")}</th>${DB.aparatos.length>1?"<th>IQOS</th>":""}</tr>${ult}</table></div>
 </div>
-<p class="nota">Datos leídos del propio IQOS por USB. «Terea» = sesión con al menos una calada. «Hasta el final» = 13–14 caladas o última calada pasados 5:30 min. «Encadenada» = empieza menos de 15 min después de acabar la anterior. Gasto = tereas × precio de la caja ÷ tereas por caja. Las horas son las del reloj del aparato, mostradas en tu zona horaria.</p>`;
+<p class="nota">${T("Datos leídos del propio IQOS por USB. «Terea» = sesión con al menos una calada. «Hasta el final» = 13–14 caladas o última calada pasados 5:30 min. «Encadenada» = empieza menos de 15 min después de acabar la anterior. Gasto = tereas × precio de la caja ÷ tereas por caja. Las horas son las del reloj del aparato, mostradas en tu zona horaria.",
+"Data read from the IQOS itself over USB. “TEREA” = a session with at least one puff. “Smoked to the end” = 13–14 puffs or a last puff after 5:30 min. “Back-to-back” = starts less than 15 min after the previous one ended. Spending = TEREAs × box price ÷ TEREAs per box. Times come from the device clock, shown in your time zone.")}</p>`;
   ligaTips();
 }
 
@@ -412,28 +454,30 @@ function habitos(V,nd,ini0){
 function pintaChips(){
   const c=[];const a=F.aparato==="todos"?DB.aparatos:[DB.aparatos[+F.aparato]].filter(Boolean);
   const leido=a.map(x=>x.leido).filter(Boolean).sort().at(-1);
-  if(leido){const t=new Date(leido);c.push(`<span class="chip">Leído ${pad(t.getDate())}/${pad(t.getMonth()+1)} ${pad(t.getHours())}:${pad(t.getMinutes())}</span>`)}
-  if(a.length===1&&a[0].bateria!=null)c.push(`<span class="chip"><span class="batt"><i style="width:${a[0].bateria}%"></i></span>≈ ${a[0].bateria} %${a[0].cargando?" · cargando":""}</span>`);
+  if(leido){const t=new Date(leido);c.push(`<span class="chip">${T("Leído","Read")} ${fecha(t,false)} ${hora(t)}</span>`)}
+  if(a.length===1&&a[0].bateria!=null)c.push(`<span class="chip"><span class="batt"><i style="width:${a[0].bateria}%"></i></span>≈ ${a[0].bateria}${PC}${a[0].cargando?" · "+T("cargando","charging"):""}</span>`);
   if(DB.aparatos.length>1)c.push(`<span class="chip">${DB.aparatos.length} IQOS</span>`);
-  c.push('<button class="btn" id="tema" type="button">◐ Tema</button>');
+  c.push(`<button class="btn" id="idioma" type="button" aria-label="${T("Switch to English","Cambiar a español")}">${T("EN","ES")}</button>`);
+  c.push(`<button class="btn" id="tema" type="button">◐ ${T("Tema","Theme")}</button>`);
   $("chips").innerHTML=c.join("");
   $("tema").onclick=()=>{const r=document.documentElement,t=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=t;try{localStorage.setItem("tema",t)}catch(e){}};
+  $("idioma").onclick=()=>{const l=ES?"en":"es";try{localStorage.setItem("idioma",l)}catch(e){}const u=new URL(location.href);u.searchParams.set("lang",l);location.href=u.href};
 }
 function ligaTips(){const tip=$("tip");document.querySelectorAll("[data-tip]").forEach(g=>{
   g.addEventListener("mousemove",e=>{tip.textContent=g.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY-36)+"px"});
   g.addEventListener("mouseleave",()=>tip.style.opacity=0)})}
 
-// ======================= controles =======================
+// ======================= controls =======================
 document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{F.preset=b.dataset.p;lsSet("iqos-filtro",F);render()});
 $("desde").onchange=$("hasta").onchange=()=>{F.preset="custom";F.desde=$("desde").value;F.hasta=$("hasta").value;lsSet("iqos-filtro",F);render()};
 $("aparato").onchange=e=>{F.aparato=e.target.value;lsSet("iqos-filtro",F);render()};
 $("precio").onchange=$("porcaja").onchange=()=>{const p=parseFloat($("precio").value),n=parseInt($("porcaja").value)||20;
   CFG.tereas_caja=n;CFG.precios=isFinite(p)&&p>0?[{desde:"2000-01-01",precio_caja:p}]:[];lsSet("iqos-precio",{precio_caja:isFinite(p)?p:null,tereas_caja:n});render()};
-$("csv").onclick=()=>{const filas=[["inicio","caladas","duracion_s","primera_calada_s","media_entre_caladas_s","iqos"]];
+$("csv").onclick=()=>{const filas=[T(["inicio","caladas","duracion_s","primera_calada_s","media_entre_caladas_s","iqos"],["start","puffs","duration_s","first_puff_s","avg_between_puffs_s","iqos"])];
   prepara();SES.forEach(s=>filas.push([s.t.toISOString(),s.c,s.d,s.f??"",s.g?.toFixed?s.g.toFixed(1):"",DB.aparatos[s.a]?.serie||""]));
-  const url=URL.createObjectURL(new Blob([filas.map(f=>f.join(",")).join("\n")],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="tereas.csv";a.click();URL.revokeObjectURL(url)};
+  const url=URL.createObjectURL(new Blob([filas.map(f=>f.join(",")).join("\n")],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download=T("tereas.csv","terea-sessions.csv");a.click();URL.revokeObjectURL(url)};
 
-// ======================= lectura por USB (WebHID, SOLO LECTURA) =======================
+// ======================= USB reading (WebHID, READ-ONLY) =======================
 function crc8(b){let c=0;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c&0x80?((c<<1)^0x07)&0xff:(c<<1)&0xff}return c}
 function crc16(b){let c=0;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x755B)&0xffff:(c<<1)&0xffff}return c}
 const lectura=(net,cab,reg)=>[net,cab,reg,crc8([cab,reg])];
@@ -445,10 +489,10 @@ class Lector{
     else if(e.reportId===0x3f&&v[0]>1){this.acc=Array.from(v.slice(1,1+v[0]));this.fin()}}
   fin(){if(this.res){const r=this.res;this.res=null;r(this.acc.slice())}}
   async enviar(cmd){
-    // Seguridad: nunca escrituras (bit 0x40) y solo las lecturas extendidas del historial.
-    if(cmd[1]&0x40)throw new Error("bloqueado: escritura");
-    if(cmd[1]&0x10){const cu=cmd.slice(1,-2).join(",");if(!(cu==="16,2,1,1"||(cmd.length===12&&cmd.slice(1,7).join(",")==="16,7,1,2,0,1")))throw new Error("bloqueado")}
-    else if(cmd.length!==4||((cmd[1]>>2)&3))throw new Error("bloqueado");
+    // Safety: never writes (bit 0x40), and only the two extended reads of the history.
+    if(cmd[1]&0x40)throw new Error("blocked: write frame");
+    if(cmd[1]&0x10){const cu=cmd.slice(1,-2).join(",");if(!(cu==="16,2,1,1"||(cmd.length===12&&cmd.slice(1,7).join(",")==="16,7,1,2,0,1")))throw new Error("blocked")}
+    else if(cmd.length!==4||((cmd[1]>>2)&3))throw new Error("blocked");
     const buf=new Uint8Array(63);buf[0]=cmd.length;buf.set(cmd,1);
     for(let k=0;k<3;k++){const p=new Promise(r=>{this.res=r;setTimeout(()=>{if(this.res===r){this.res=null;r(null)}},1000)});
       await this.dev.sendReport(0x3F,buf);const a=await p;
@@ -457,7 +501,7 @@ class Lector{
 }
 const u16=(a,i)=>a[i]|a[i+1]<<8,u32=(a,i)=>(u16(a,i)|u16(a,i+2)<<16)>>>0;
 const FORM={0x0b:[13,69,2],0x10:[17,110,7]};
-function decodifica(d){ // trama reensamblada del registro → [seg_unix, caladas, dur, primera, media_gap] o null
+function decodifica(d){ // reassembled record frame → [unix_s, puffs, duration, first_puff, avg_gap] or null
   const ll=d[2],v=d[11];if(!FORM[v]||d.length!==ll+5)return null;const[ph,base,cola]=FORM[v];const n=(ll-base)/2;
   if(!Number.isInteger(n)||n<0||d[d.length-cola-2*n-1]!==n)return null;const seg=u32(d,ph);if(!seg)return null;
   const t=[];for(let k=0;k<n;k++)t.push(d[d.length-cola-2*n+2*k]*2);
@@ -470,7 +514,7 @@ async function conectar(){
   $("lectura").hidden=false;$("intro").hidden=true;const bar=$("lect-bar"),msg=$("lect-m");
   try{
     if(!dev.opened)await dev.open();const L=new Lector(dev);await new Promise(r=>setTimeout(r,300));
-    const sr=await L.enviar(lectura(0xC0,0x00,0x03));if(!sr)throw new Error("El IQOS no responde. Desenchúfalo, vuelve a enchufarlo y prueba otra vez.");
+    const sr=await L.enviar(lectura(0xC0,0x00,0x03));if(!sr)throw new Error(T("El IQOS no responde. Desenchúfalo, vuelve a enchufarlo y prueba otra vez.","The IQOS isn't responding. Unplug it, plug it back in and try again."));
     const serie=String.fromCharCode(...sr.slice(3,-1).filter(x=>x>=32&&x<127));
     let ai=DB.aparatos.findIndex(a=>a.serie===serie);if(ai<0){DB.aparatos.push({serie,ultimo_indice:-1});ai=DB.aparatos.length-1}
     const ap=DB.aparatos[ai];ap.modelo=(dev.productName||"IQOS").replace(/^IQOS\s*/i,"IQOS ");ap.leido=new Date().toISOString();
@@ -478,26 +522,27 @@ async function conectar(){
     const co=await L.enviar(lectura(0xC9,0x02,0x21));if(co&&co.length>=17){const p=co.slice(3);ap.calentamientos_total=u32(p,0);ap.caladas_total=u32(p,10)}
     const b6=await L.enviar(lectura(0xC0,0x01,0x60));ap.bateria=b6&&b6.length>=7&&b6[5]<=100?b6[5]:null;
     const ca=await L.enviar(lectura(0xC0,0x01,0x20));ap.cargando=!!(ca&&ca[3]===1);
-    const me=await L.enviar(extendida([0x10,0x02,0x01,0x01]));if(!me)throw new Error("Este IQOS no deja leer su historial (puede que sea un modelo distinto).");
+    const me=await L.enviar(extendida([0x10,0x02,0x01,0x01]));if(!me)throw new Error(T("Este IQOS no deja leer su historial (puede que sea un modelo distinto).","This IQOS won't share its history (it may be a different model)."));
     const sig=me[9]|me[10]<<8|me[11]<<16;const desde=(ap.ultimo_indice??-1)+1;const total=Math.max(0,sig-desde);
-    $("lect-t").textContent=`Leyendo ${total} sesiones nuevas de tu ${ap.modelo}…`;let hechos=0,fallos=0;
+    $("lect-t").textContent=T(`Leyendo ${total} sesiones nuevas de tu ${ap.modelo}…`,`Reading ${total} new sessions from your ${ap.modelo}…`);let hechos=0,fallos=0;
     for(let i=desde;i<sig;i++){const idx=[i&0xff,(i>>8)&0xff,(i>>16)&0xff];
       const d=await L.enviar(extendida([0x10,0x07,0x01,0x02,0x00,0x01,...idx]));
       if(d&&d.length>10&&d[7]===idx[0]&&d[8]===idx[1]&&d[9]===idx[2]){const s=decodifica(d);if(s)DB.sesiones.push([...s,ai]);ap.ultimo_indice=i}else if(++fallos>20)break;
-      if(++hechos%25===0||i===sig-1){bar.style.width=(100*hechos/Math.max(1,total)).toFixed(1)+"%";msg.textContent=`${hechos} de ${total} · no lo desenchufes`;await new Promise(r=>setTimeout(r,0))}}
+      if(++hechos%25===0||i===sig-1){bar.style.width=(100*hechos/Math.max(1,total)).toFixed(1)+"%";msg.textContent=T(`${hechos} de ${total} · no lo desenchufes`,`${hechos} of ${total} · don't unplug it`);await new Promise(r=>setTimeout(r,0))}}
     if(!EMB)lsSet("iqos-db",DB);
     $("lectura").hidden=true;render();
-  }catch(e){$("lect-t").textContent="No se ha podido leer";msg.textContent=e.message||String(e);msg.classList.add("err")}
+  }catch(e){$("lect-t").textContent=T("No se ha podido leer","Couldn't read it");msg.textContent=e.message||String(e);msg.classList.add("err")}
   finally{try{await dev.close()}catch(e){}}
 }
 
-// ======================= WRAPPED (tipo Spotify Wrapped) =======================
+// ======================= WRAPPED (Spotify Wrapped style) =======================
 const FONDOS=["linear-gradient(160deg,#1b1145,#6a4ce2 60%,#f47230)","linear-gradient(160deg,#0b2a55,#257de0 65%,#00b894)",
  "linear-gradient(160deg,#063a2f,#00a888 55%,#f2a600)","linear-gradient(160deg,#3a1206,#e76624 60%,#f2a600)",
  "linear-gradient(160deg,#150f3a,#6a4ce2 55%,#257de0)","linear-gradient(160deg,#08172e,#1c3f7a 50%,#6a4ce2)",
  "linear-gradient(160deg,#2a0f2e,#e24d8b 55%,#f47230)","linear-gradient(160deg,#0a2a2a,#00b894 50%,#257de0)",
  "linear-gradient(160deg,#122,#0f5132 50%,#00b894)","linear-gradient(160deg,#1b1145,#e24d8b 50%,#f2a600)"];
-const TIPOS=[["🦉","Búho","de madrugada"],["☀️","Madrugador","por la mañana"],["☕","De sobremesa","por la tarde"],["🌙","Nocturno","por la noche"]];
+// smoker type by time of day: [emoji, name, "when" phrase]
+const TIPOS=[["🦉",T("Búho","Night Owl"),FRASE[0]],["☀️",T("Madrugador","Early Bird"),FRASE[1]],["☕",T("De sobremesa","Coffee Break"),FRASE[2]],["🌙",T("Nocturno","Sundowner"),FRASE[3]]];
 function wrDatos(y){
   prepara();const hoy=dia0(new Date());
   const ap=s=>F.aparato==="todos"||s.a===+F.aparato;
@@ -514,54 +559,69 @@ function wrDatos(y){
   const dT=new Date(dTopK+"T00:00");
   return{y,n:S.length,dia:S.length/nd,prevDia:pNd?P.length/pNd:null,gasto:coste(S),cajas:S.length/CFG.tereas_caja,
     caladas:S.reduce((a,s)=>a+s.c,0),horas:S.reduce((a,s)=>a+s.d,0)/3600,gap:H.gap,cpt:H.caladas,mes:MESES_L[mTop],mesN:porMes[mTop],
-    dTopN,dTop:`${dT.getDate()} de ${MESES_L[dT.getMonth()]}`,hTop,fTop,pctF:H.franjas[fTop],dsTop:DSEM[dsTop],dsN:H.dsem[dsTop],
+    dTopN,dTop:fechaL(dT),hTop,fTop,pctF:H.franjas[fTop],dsTop:DSEM[dsTop],dsN:H.dsem[dsTop],
     primero:H.primero,dsMin:DSEM[H.dsem.indexOf(Math.min(...H.dsem))],dsMinN:Math.min(...H.dsem),enc:H.enc,apur:H.apur,racha,sin:nd-Object.keys(pd).length,nd,curso:y===hoy.getFullYear()};
 }
-const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 let WR={i:0,sl:[],timer:null,y:null};
-function wrNum(v,dec=0,suf=""){return`<span class="n cnt" data-v="${v}" data-d="${dec}" data-s="${esc(suf)}">0</span>`}
-// Equivalentes: precios de referencia aproximados (se dicen en pantalla para que se entienda de dónde sale la cuenta).
+function wrNum(v,dec=0,suf="",pre=""){return`<span class="n cnt" data-v="${v}" data-d="${dec}" data-s="${esc(suf)}" data-p="${esc(pre)}">0</span>`}
+const wrEur=v=>ES?wrNum(v,0," €"):wrNum(v,0,"","€");
+// Equivalents: rough reference prices (shown on screen so people can see where the maths comes from).
 const EQ={cafe:1.5,menu:12,cine:9};
-const TIPOS_TXT=["Cuando todo el mundo duerme, tú estás calentando una terea. La noche es tuya.",
- "Café y terea. Empiezas el día antes que nadie.","Comida, café… y terea. Lo tuyo son las tardes.","Cae el sol y se enciende tu IQOS."];
+const TIPOS_TXT=T(["Cuando todo el mundo duerme, tú estás calentando una terea. La noche es tuya.",
+ "Café y terea. Empiezas el día antes que nadie.","Comida, café… y terea. Lo tuyo son las tardes.","Cae el sol y se enciende tu IQOS."],
+ ["While everyone else is asleep, you're heating up a TEREA. The night is yours.",
+ "Coffee and a TEREA. You start the day before anyone else.","Lunch, coffee… and a TEREA. Afternoons are your thing.","The sun goes down and your IQOS lights up."]);
 function wrSlides(D){
   const t=TIPOS[D.fTop],cmp=D.prevDia?((D.dia-D.prevDia)/D.prevDia*100):null,eur=conPrecio();
-  const cadaH=16/Math.max(D.dia,.01);                         // horas despierto entre terea y terea
+  const cadaH=16/Math.max(D.dia,.01);                         // waking hours between one TEREA and the next
   const cafes=D.gasto/EQ.cafe,menus=D.gasto/EQ.menu,cines=D.gasto/EQ.cine;
-  const seguidas=D.caladas*D.gap/3600;                         // horas si dieras todas las caladas seguidas
+  const seguidas=D.caladas*D.gap/3600;                         // hours if you took every puff back to back
   const pelis=D.horas/2,diasEnc=D.horas/24;
   const mesMedio=D.n/Math.max(1,D.nd/30.44),vecesMes=D.mesN/Math.max(.01,mesMedio);
   const cadaMinRec=16*60/Math.max(1,D.dTopN);
   const vecesEnc=Math.round(D.enc/100*(D.n-1));
   const eq=x=>`<div class="eq">${x}</div>`;
+  const cada=cadaH>=1?fmt(cadaH)+T(" horas"," hours"):fmt(cadaH*60,0)+T(" minutos"," minutes");
+  const seg=seguidas>=48?fmt(seguidas/24,1)+T(" días"," days"):fmt(seguidas,0)+T(" horas"," hours");
   return[
-   `<div class="k">Mis tereas · Wrapped</div><div class="n txt">Tu ${D.y}<br>en tereas</div><div class="s">${D.curso?"Lo que llevas de año":"Un año entero"}, contado por tu propio IQOS.</div>${eq("Prepárate. Hay números que no esperabas. →")}`,
-   `<div class="k">Este año has fumado</div>${wrNum(D.n)}<div class="u">tereas</div><div class="s"><b>${fmt(D.dia)} al día</b>${cmp!=null?`, un <b>${fmt(Math.abs(cmp),0)} % ${cmp>=0?"más":"menos"}</b> que en ${D.y-1}`:""}.</div>${eq(`Eso es <b>una cada ${cadaH>=1?fmt(cadaH)+" horas":fmt(cadaH*60,0)+" minutos"}</b> de las que pasas despierto. Tu IQOS te ve más que mucha gente.`)}`,
-   eur?`<div class="k">Y te has gastado</div>${wrNum(D.gasto,0," €")}<div class="s"><b>${fmt(D.cajas,0)} cajas</b> de ${CFG.tereas_caja}. A este ritmo, <b>${fmt(D.gasto/D.nd*365,0)} € al año</b>.</div>${eq(`Con eso te tomabas <b>${fmt(cafes,0)} cafés</b>, ${cafes>=D.nd?"más de uno al día":"uno casi cada día"}. O te ibas <b>${fmt(cines,0)} veces al cine</b>. O <b>${fmt(menus,0)} menús del día</b>.<small>Café a 1,50 €, cine a 9 €, menú a 12 €.</small>`)}`
-      :`<div class="k">Has vaciado</div>${wrNum(D.cajas,0)}<div class="u">cajas</div><div class="s">Pon el precio de la caja en el dashboard y te digo cuánto dinero es.</div>`,
-   `<div class="k">Le has dado</div>${wrNum(D.caladas)}<div class="u">caladas</div><div class="s">Una cada <b>${fmt(D.gap,0)} segundos</b>, unas <b>${fmt(D.cpt)}</b> por terea.</div>${eq(`Si las dieras todas seguidas, sin parar, estarías <b>${seguidas>=48?fmt(seguidas/24,1)+" días":fmt(seguidas,0)+" horas"}</b> dando caladas.`)}`,
-   `<div class="k">Has tenido una terea encendida</div>${wrNum(D.horas,0)}<div class="u">horas</div><div class="s">Contando desde que calienta hasta tu última calada.</div>${eq(`Eso son <b>${fmt(pelis,0)} películas</b> de dos horas. O <b>${fmt(diasEnc,1)} días enteros</b>, de la mañana a la noche y vuelta.`)}`,
-   `<div class="k">Tu mes más intenso fue</div><div class="n txt">${esc(D.mes)}</div><div class="s"><b>${D.mesN} tereas</b>: ${vecesMes>=1.15?`<b>${fmt(vecesMes,1)} veces</b> tu mes normal`:"casi como tu mes normal"}.</div>${eq(`Y tu día récord fue el <b>${esc(D.dTop)}</b>: <b>${D.dTopN} tereas</b>. Una cada <b>${fmt(cadaMinRec,0)} minutos</b> despierto. Menudo día.`)}`,
-   `<div class="em">${t[0]}</div><div class="k">Tu tipo de fumador</div><div class="n txt">${t[1]}</div><div class="s">El <b>${fmt(D.pctF,0)} %</b> de tus tereas fueron ${t[2]}. Tu hora punta: <b>las ${D.hTop}:00</b>.</div>${eq(TIPOS_TXT[D.fTop])}`,
-   `<div class="k">Tu día favorito</div><div class="n txt">${D.dsTop}</div><div class="s"><b>${fmt(D.dsN)} tereas</b> de media ese día${D.dsMin!=null&&D.dsMinN>0?`, <b>${fmt((D.dsN/D.dsMinN-1)*100,0)} % más</b> que los ${D.dsMin}`:""}.</div>${eq(`Y la primera del día cae hacia las <b>${D.primero!=null?hm(D.primero):"—"}</b>. Puntual como un reloj.`)}`,
-   `<div class="k">Encadenaste</div>${wrNum(D.enc,0," %")}<div class="s">de tus tereas: empezaron menos de 15 minutos después de acabar la anterior.</div>${eq(`<b>${fmt(vecesEnc,0)} veces</b> una no fue suficiente. Y el <b>${fmt(D.apur,0)} %</b> las apuraste hasta la última calada. Aquí no se desperdicia nada.`)}`,
-   `<div class="k">Tu racha más larga sin fumar</div>${wrNum(D.racha)}<div class="u">días</div><div class="s"><b>${D.sin} días</b> sin ninguna terea en ${D.curso?"lo que va de año":"todo el año"}.</div>${eq(D.racha>=7?`Eso son <b>${fmt(D.racha/7,1)} semanas</b> seguidas. Ya sabes que puedes.`:"Hasta un día sin ella cuenta.")}`,
-   `<div class="k">Mi ${D.y} en tereas</div><div class="res">
-     <div><small>Tereas</small><strong>${fmt(D.n,0)}</strong></div><div><small>${eur?"Gastado":"Cajas"}</small><strong>${eur?fmt(D.gasto,0)+" €":fmt(D.cajas,0)}</strong></div>
-     <div><small>Caladas</small><strong>${fmt(D.caladas,0)}</strong></div><div><small>Al día</small><strong>${fmt(D.dia)}</strong></div>
-     <div><small>Tipo</small><strong>${t[0]} ${t[1]}</strong></div><div><small>Mes top</small><strong>${esc(D.mes)}</strong></div></div>
-     ${eur?`<div class="s">≈ <b>${fmt(cafes,0)} cafés</b> que no me he tomado.</div>`:""}
-     <div class="acc"><button class="a1" id="wr-png" type="button">Descargar imagen</button><button class="a2" id="wr-otra" type="button">Ver otra vez</button></div>`,
+   T(`<div class="k">Mis tereas · Wrapped</div><div class="n txt">Tu ${D.y}<br>en tereas</div><div class="s">${D.curso?"Lo que llevas de año":"Un año entero"}, contado por tu propio IQOS.</div>${eq("Prepárate. Hay números que no esperabas. →")}`,
+     `<div class="k">My TEREAs · Wrapped</div><div class="n txt">Your ${D.y}<br>in TEREAs</div><div class="s">${D.curso?"Your year so far":"A whole year"}, as told by your own IQOS.</div>${eq("Get ready. Some of these numbers will surprise you. →")}`),
+   T(`<div class="k">Este año has fumado</div>${wrNum(D.n)}<div class="u">tereas</div><div class="s"><b>${fmt(D.dia)} al día</b>${cmp!=null?`, un <b>${fmt(Math.abs(cmp),0)} % ${cmp>=0?"más":"menos"}</b> que en ${D.y-1}`:""}.</div>${eq(`Eso es <b>una cada ${cada}</b> de las que pasas despierto. Tu IQOS te ve más que mucha gente.`)}`,
+     `<div class="k">This year you smoked</div>${wrNum(D.n)}<div class="u">TEREAs</div><div class="s"><b>${fmt(D.dia)} a day</b>${cmp!=null?`, <b>${fmt(Math.abs(cmp),0)}% ${cmp>=0?"more":"fewer"}</b> than in ${D.y-1}`:""}.</div>${eq(`That's <b>one every ${cada}</b> you're awake. Your IQOS sees you more than most people do.`)}`),
+   eur?T(`<div class="k">Y te has gastado</div>${wrEur(D.gasto)}<div class="s"><b>${fmt(D.cajas,0)} cajas</b> de ${CFG.tereas_caja}. A este ritmo, <b>${moneda(fmt(D.gasto/D.nd*365,0))} al año</b>.</div>${eq(`Con eso te tomabas <b>${fmt(cafes,0)} cafés</b>, ${cafes>=D.nd?"más de uno al día":"uno casi cada día"}. O te ibas <b>${fmt(cines,0)} veces al cine</b>. O <b>${fmt(menus,0)} menús del día</b>.<small>Café a 1,50 €, cine a 9 €, menú a 12 €.</small>`)}`,
+     `<div class="k">And you spent</div>${wrEur(D.gasto)}<div class="s"><b>${fmt(D.cajas,0)} boxes</b> of ${CFG.tereas_caja}. At this rate, <b>${moneda(fmt(D.gasto/D.nd*365,0))} a year</b>.</div>${eq(`That's <b>${fmt(cafes,0)} coffees</b>, ${cafes>=D.nd?"more than one a day":"almost one every day"}. Or <b>${fmt(cines,0)} trips to the cinema</b>. Or <b>${fmt(menus,0)} set lunches</b>.<small>Coffee at €1.50, cinema at €9, set lunch at €12.</small>`)}`)
+      :T(`<div class="k">Has vaciado</div>${wrNum(D.cajas,0)}<div class="u">cajas</div><div class="s">Pon el precio de la caja en el dashboard y te digo cuánto dinero es.</div>`,
+         `<div class="k">You emptied</div>${wrNum(D.cajas,0)}<div class="u">boxes</div><div class="s">Enter the box price on the dashboard and I'll tell you how much money that is.</div>`),
+   T(`<div class="k">Le has dado</div>${wrNum(D.caladas)}<div class="u">caladas</div><div class="s">Una cada <b>${fmt(D.gap,0)} segundos</b>, unas <b>${fmt(D.cpt)}</b> por terea.</div>${eq(`Si las dieras todas seguidas, sin parar, estarías <b>${seg}</b> dando caladas.`)}`,
+     `<div class="k">You took</div>${wrNum(D.caladas)}<div class="u">puffs</div><div class="s">One every <b>${fmt(D.gap,0)} seconds</b>, about <b>${fmt(D.cpt)}</b> per TEREA.</div>${eq(`Take them all back to back, nonstop, and you'd be puffing for <b>${seg}</b>.`)}`),
+   T(`<div class="k">Has tenido una terea encendida</div>${wrNum(D.horas,0)}<div class="u">horas</div><div class="s">Contando desde que calienta hasta tu última calada.</div>${eq(`Eso son <b>${fmt(pelis,0)} películas</b> de dos horas. O <b>${fmt(diasEnc,1)} días enteros</b>, de la mañana a la noche y vuelta.`)}`,
+     `<div class="k">You had a TEREA lit for</div>${wrNum(D.horas,0)}<div class="u">hours</div><div class="s">Counting from heat-up to your last puff.</div>${eq(`That's <b>${fmt(pelis,0)} two-hour movies</b>. Or <b>${fmt(diasEnc,1)} full days</b>, around the clock.`)}`),
+   T(`<div class="k">Tu mes más intenso fue</div><div class="n txt">${esc(D.mes)}</div><div class="s"><b>${D.mesN} tereas</b>: ${vecesMes>=1.15?`<b>${fmt(vecesMes,1)} veces</b> tu mes normal`:"casi como tu mes normal"}.</div>${eq(`Y tu día récord fue el <b>${esc(D.dTop)}</b>: <b>${D.dTopN} tereas</b>. Una cada <b>${fmt(cadaMinRec,0)} minutos</b> despierto. Menudo día.`)}`,
+     `<div class="k">Your biggest month was</div><div class="n txt">${esc(D.mes)}</div><div class="s"><b>${D.mesN} TEREAs</b>: ${vecesMes>=1.15?`<b>${fmt(vecesMes,1)}×</b> your usual month`:"pretty close to your usual month"}.</div>${eq(`And your record day was <b>${esc(D.dTop)}</b>: <b>${D.dTopN} TEREAs</b>. One every <b>${fmt(cadaMinRec,0)} minutes</b> you were awake. What a day.`)}`),
+   T(`<div class="em">${t[0]}</div><div class="k">Tu tipo de fumador</div><div class="n txt">${t[1]}</div><div class="s">El <b>${fmt(D.pctF,0)} %</b> de tus tereas fueron ${t[2]}. Tu hora punta: <b>las ${D.hTop}:00</b>.</div>${eq(TIPOS_TXT[D.fTop])}`,
+     `<div class="em">${t[0]}</div><div class="k">Your smoker type</div><div class="n txt">${t[1]}</div><div class="s"><b>${fmt(D.pctF,0)}%</b> of your TEREAs were ${t[2]}. Your peak hour: <b>${D.hTop}:00</b>.</div>${eq(TIPOS_TXT[D.fTop])}`),
+   T(`<div class="k">Tu día favorito</div><div class="n txt">${D.dsTop}</div><div class="s"><b>${fmt(D.dsN)} tereas</b> de media ese día${D.dsMin!=null&&D.dsMinN>0?`, <b>${fmt((D.dsN/D.dsMinN-1)*100,0)} % más</b> que los ${D.dsMin}`:""}.</div>${eq(`Y la primera del día cae hacia las <b>${D.primero!=null?hm(D.primero):"—"}</b>. Puntual como un reloj.`)}`,
+     `<div class="k">Your favourite day</div><div class="n txt">${D.dsTop}</div><div class="s"><b>${fmt(D.dsN)} TEREAs</b> on average${D.dsMin!=null&&D.dsMinN>0?`, <b>${fmt((D.dsN/D.dsMinN-1)*100,0)}% more</b> than on ${D.dsMin}s`:""}.</div>${eq(`And your first one of the day lands around <b>${D.primero!=null?hm(D.primero):"—"}</b>. Like clockwork.`)}`),
+   T(`<div class="k">Encadenaste</div>${wrNum(D.enc,0,PC)}<div class="s">de tus tereas: empezaron menos de 15 minutos después de acabar la anterior.</div>${eq(`<b>${fmt(vecesEnc,0)} veces</b> una no fue suficiente. Y el <b>${fmt(D.apur,0)} %</b> las apuraste hasta la última calada. Aquí no se desperdicia nada.`)}`,
+     `<div class="k">You chained</div>${wrNum(D.enc,0,PC)}<div class="s">of your TEREAs: they started less than 15 minutes after the previous one ended.</div>${eq(`<b>${fmt(vecesEnc,0)} times</b>, one just wasn't enough. And <b>${fmt(D.apur,0)}%</b> of them you smoked down to the very last puff. Nothing goes to waste here.`)}`),
+   T(`<div class="k">Tu racha más larga sin fumar</div>${wrNum(D.racha)}<div class="u">días</div><div class="s"><b>${D.sin} días</b> sin ninguna terea en ${D.curso?"lo que va de año":"todo el año"}.</div>${eq(D.racha>=7?`Eso son <b>${fmt(D.racha/7,1)} semanas</b> seguidas. Ya sabes que puedes.`:"Hasta un día sin ella cuenta.")}`,
+     `<div class="k">Your longest smoke-free streak</div>${wrNum(D.racha)}<div class="u">days</div><div class="s"><b>${D.sin} days</b> without a single TEREA ${D.curso?"so far this year":"all year"}.</div>${eq(D.racha>=7?`That's <b>${fmt(D.racha/7,1)} weeks</b> in a row. Now you know you can.`:"Even one day without it counts.")}`),
+   `<div class="k">${T(`Mi ${D.y} en tereas`,`My ${D.y} in TEREAs`)}</div><div class="res">
+     <div><small>${T("Tereas","TEREAs")}</small><strong>${fmt(D.n,0)}</strong></div><div><small>${eur?T("Gastado","Spent"):T("Cajas","Boxes")}</small><strong>${eur?moneda(fmt(D.gasto,0)):fmt(D.cajas,0)}</strong></div>
+     <div><small>${T("Caladas","Puffs")}</small><strong>${fmt(D.caladas,0)}</strong></div><div><small>${T("Al día","Per day")}</small><strong>${fmt(D.dia)}</strong></div>
+     <div><small>${T("Tipo","Type")}</small><strong>${t[0]} ${t[1]}</strong></div><div><small>${T("Mes top","Top month")}</small><strong>${esc(D.mes)}</strong></div></div>
+     ${eur?`<div class="s">${T(`≈ <b>${fmt(cafes,0)} cafés</b> que no me he tomado.`,`≈ <b>${fmt(cafes,0)} coffees</b> I never had.`)}</div>`:""}
+     <div class="acc"><button class="a1" id="wr-png" type="button">${T("Descargar imagen","Download image")}</button><button class="a2" id="wr-otra" type="button">${T("Ver otra vez","Watch again")}</button></div>`,
   ];
 }
 function wrAbrir(){
   prepara();const anios=[...new Set(SES.filter(s=>s.c>0).map(s=>s.t.getFullYear()))].sort((a,b)=>b-a);if(!anios.length)return;
   WR.y=WR.y&&anios.includes(WR.y)?WR.y:anios[0];const D=wrDatos(WR.y);if(!D)return;WR.D=D;WR.sl=wrSlides(D);
   $("wr-st").innerHTML=`<div class="bars">${WR.sl.map(()=>"<i><b></b></i>").join("")}</div>
-   <select class="yr" id="wr-y" aria-label="Año">${anios.map(a=>`<option ${a===WR.y?"selected":""}>${a}</option>`).join("")}</select>
-   <button class="x" id="wr-x" type="button" aria-label="Cerrar">×</button>
+   <select class="yr" id="wr-y" aria-label="${T("Año","Year")}">${anios.map(a=>`<option ${a===WR.y?"selected":""}>${a}</option>`).join("")}</select>
+   <button class="x" id="wr-x" type="button" aria-label="${T("Cerrar","Close")}">×</button>
    ${WR.sl.map((h,i)=>`<div class="sl" style="background:${FONDOS[i%FONDOS.length]}">${h}</div>`).join("")}
-   <div class="hint">← → o toca los lados · Esc para salir</div>`;
+   <div class="hint">${T("← → o toca los lados · Esc para salir","← → or tap the sides · Esc to close")}</div>`;
   $("wr").hidden=false;document.body.style.overflow="hidden";
   $("wr-x").onclick=wrCerrar;$("wr-y").onchange=e=>{WR.y=+e.target.value;wrAbrir()};
   $("wr-st").onclick=e=>{if(e.target.closest("button,select"))return;const r=$("wr-st").getBoundingClientRect();wrIr(WR.i+((e.clientX-r.left)<r.width/3?-1:1))};
@@ -576,8 +636,8 @@ function wrIr(i){
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(i<WR.sl.length-1){requestAnimationFrame(()=>requestAnimationFrame(()=>{bars[i].style.transition="width 12s linear";bars[i].style.width="100%"}));WR.timer=setTimeout(()=>wrIr(i+1),12000)}
   else bars[i].style.width="100%";
-  sls[i].querySelectorAll(".cnt").forEach(el=>{const v=+el.dataset.v,d=+el.dataset.d,suf=el.dataset.s;if(reduce){el.textContent=fmt(v,d)+suf;return}
-    const t0=performance.now()+250;const paso=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1600)),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,d)+suf;if(k<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)});
+  sls[i].querySelectorAll(".cnt").forEach(el=>{const v=+el.dataset.v,d=+el.dataset.d,suf=el.dataset.s,pre=el.dataset.p||"";if(reduce){el.textContent=pre+fmt(v,d)+suf;return}
+    const t0=performance.now()+250;const paso=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1600)),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(v*e,d)+suf;if(k<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)});
 }
 function wrCerrar(){clearTimeout(WR.timer);$("wr").hidden=true;document.body.style.overflow=""}
 document.addEventListener("keydown",e=>{if($("wr").hidden)return;if(e.key==="Escape")wrCerrar();if(e.key==="ArrowRight")wrIr(WR.i+1);if(e.key==="ArrowLeft")wrIr(WR.i-1)});
@@ -585,14 +645,15 @@ function wrPNG(){
   const D=WR.D,t=TIPOS[D.fTop],eur=conPrecio();const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
   const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#1b1145");g.addColorStop(.55,"#6a4ce2");g.addColorStop(1,"#f47230");x.fillStyle=g;x.fillRect(0,0,1080,1350);
   const F_="-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif";x.fillStyle="#fff";
-  x.font=`600 40px ${F_}`;x.globalAlpha=.85;x.fillText("Mis tereas · Wrapped",90,130);x.globalAlpha=1;
-  x.font=`800 120px ${F_}`;x.fillText(`Mi ${D.y}`,90,270);x.font=`800 96px ${F_}`;x.fillText("en tereas",90,380);
-  const cel=[["Tereas",fmt(D.n,0)],[eur?"Gastado":"Cajas",eur?fmt(D.gasto,0)+" €":fmt(D.cajas,0)],["Caladas",fmt(D.caladas,0)],["Al día",fmt(D.dia)],["Tipo",`${t[0]} ${t[1]}`],["Mes top",D.mes]];
+  x.font=`600 40px ${F_}`;x.globalAlpha=.85;x.fillText(T("Mis tereas · Wrapped","My TEREAs · Wrapped"),90,130);x.globalAlpha=1;
+  x.font=`800 120px ${F_}`;x.fillText(T(`Mi ${D.y}`,`My ${D.y}`),90,270);x.font=`800 96px ${F_}`;x.fillText(T("en tereas","in TEREAs"),90,380);
+  const cel=[[T("Tereas","TEREAs"),fmt(D.n,0)],[eur?T("Gastado","Spent"):T("Cajas","Boxes"),eur?moneda(fmt(D.gasto,0)):fmt(D.cajas,0)],[T("Caladas","Puffs"),fmt(D.caladas,0)],[T("Al día","Per day"),fmt(D.dia)],[T("Tipo","Type"),`${t[0]} ${t[1]}`],[T("Mes top","Top month"),D.mes]];
   cel.forEach(([k,v],i)=>{const cx=90+(i%2)*460,cy=470+Math.floor(i/2)*230;x.fillStyle="rgba(255,255,255,.13)";
     x.beginPath();x.roundRect(cx,cy,440,200,28);x.fill();x.fillStyle="#fff";x.globalAlpha=.8;x.font=`600 34px ${F_}`;x.fillText(k,cx+34,cy+66);x.globalAlpha=1;
     let fs=76;do{x.font=`800 ${fs}px ${F_}`;fs-=2}while(x.measureText(v).width>372&&fs>30);x.fillText(v,cx+34,cy+155)});
-  x.globalAlpha=.75;x.font=`500 30px ${F_}`;x.fillText(D.curso?`Hasta el ${new Date().getDate()} de ${MESES_L[new Date().getMonth()]} · leído de mi IQOS`:"Leído de mi IQOS",90,1270);x.globalAlpha=1;
-  c.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`tereas-wrapped-${D.y}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},"image/png");
+  const hoyL=fechaL(new Date());
+  x.globalAlpha=.75;x.font=`500 30px ${F_}`;x.fillText(D.curso?T(`Hasta el ${hoyL} · leído de mi IQOS`,`Up to ${hoyL} · read from my IQOS`):T("Leído de mi IQOS","Read from my IQOS"),90,1270);x.globalAlpha=1;
+  c.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=`${T("tereas","terea")}-wrapped-${D.y}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},"image/png");
 }
 $("wrapped").onclick=wrAbrir;
 $("conectar1").onclick=conectar;$("conectar2").onclick=conectar;
