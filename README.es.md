@@ -35,7 +35,11 @@ Conecta tu IQOS ILUMA al ordenador con su cable USB-C y descubre cuánto fumas d
 
 ## Modelos
 
-Probado en un **IQOS ILUMA ONE**. Los ILUMA, ILUMA PRIME e ILUMA i usan el mismo protocolo según otros proyectos, pero no lo he podido comprobar con ellos. Si lo pruebas con otro modelo, abre un issue y cuéntame qué tal.
+- **IQOS ILUMA ONE**: probado, con historial completo.
+- **IQOS ILUMA i** (aparece como «THS 3.0 - IQOS 4.0I»): probado. Por USB solo da el total de tereas de por vida, no el historial por sesiones, así que sale en una tarjeta aparte «sin historial». Si dice que no responde, seguramente está en reposo: desenchúfalo, pulsa el botón y vuelve a enchufarlo.
+- ILUMA e ILUMA PRIME usan el mismo protocolo según otros proyectos, pero no lo he podido comprobar.
+
+Si lo pruebas con otro modelo, abre un issue y cuéntame qué tal.
 
 ## Extra para macOS: que se actualice solo al enchufarlo
 

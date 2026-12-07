@@ -280,15 +280,22 @@ function area(puntos,titulo){
 }
 
 // ======================= stats and rendering =======================
+// Devices that only share their lifetime counter (e.g. ILUMA i over USB): no per-session history.
+function tarjetaSinHistorial(){
+  const L=DB.aparatos.filter(a=>a.sin_historial&&a.calentamientos_total!=null);if(!L.length)return"";
+  const pt=conPrecio()?CFG.precios.at(-1).precio_caja/CFG.tereas_caja:null;
+  const filas=L.map(a=>`<tr><td>${esc(a.modelo||"IQOS")} · ${esc(String(a.serie).slice(-4))}</td><td>${fmt(a.calentamientos_total,0)}</td><td>${pt?moneda(fmt(a.calentamientos_total*pt,0)):fmt(a.calentamientos_total/CFG.tereas_caja,0)+" "+T("cajas","boxes")}</td></tr>`).join("");
+  return`<div class="card"><h3>${T("IQOS sin historial","IQOS devices without history")}</h3><p>${T("Este modelo no comparte su historial por USB, solo el total de tereas desde que lo tienes. Por eso no sale en las gráficas.","This model doesn't share its history over USB, only the total number of TEREAs since you got it. That's why it isn't in the charts.")}${pt?T(" El gasto es aproximado, con el precio actual de la caja."," Spending is approximate, at the current box price."):""}</p><table><tr><th>IQOS</th><th>${T("Tereas en total","TEREAs in total")}</th><th>${T("Gasto","Spending")}</th></tr>${filas}</table></div>`;
+}
 function render(){
   prepara();
   const hay=SES.length>0;
   $("intro").hidden=hay||!!EMB;$("toolbar").hidden=!hay;
-  if(!hay){$("app").innerHTML=EMB?`<p class="msg">${T("Todavía no hay datos.","No data yet.")}</p>`:"";pintaChips();return}
+  if(!hay){$("app").innerHTML=tarjetaSinHistorial()||(EMB?`<p class="msg">${T("Todavía no hay datos.","No data yet.")}</p>`:"");pintaChips();return}
   // device picker
-  const sel=$("aparato");const opts=[`<option value="todos">${T("Todos los IQOS","All IQOS devices")}</option>`,...DB.aparatos.map((a,i)=>`<option value="${i}">${esc(a.modelo||"IQOS")} · ${esc(String(a.serie).slice(-4))}</option>`)];
+  const sel=$("aparato");const opts=[`<option value="todos">${T("Todos los IQOS","All IQOS devices")}</option>`,...DB.aparatos.map((a,i)=>a.sin_historial?"":`<option value="${i}">${esc(a.modelo||"IQOS")} · ${esc(String(a.serie).slice(-4))}</option>`)];
   sel.innerHTML=opts.join("");sel.value=F.aparato;if(sel.value!==String(F.aparato)){F.aparato="todos";sel.value="todos"}
-  sel.hidden=DB.aparatos.length<2;
+  sel.hidden=DB.aparatos.filter(a=>!a.sin_historial).length<2;
   document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===F.preset)));
   const[ini,fin]=rango();$("desde").value=dkey(ini);$("hasta").value=dkey(fin);
   $("precio").value=conPrecio()?CFG.precios.at(-1).precio_caja:"";$("porcaja").value=CFG.tereas_caja;
@@ -429,6 +436,7 @@ ${meses.length>1?`<div class="card"><h3>${T("Gasto por mes","Spending per month"
 </div>
 <p class="nota">${T("Datos leídos del propio IQOS por USB. «Terea» = sesión con al menos una calada. «Hasta el final» = 13–14 caladas o última calada pasados 5:30 min. «Encadenada» = empieza menos de 15 min después de acabar la anterior. Gasto = tereas × precio de la caja ÷ tereas por caja. Las horas son las del reloj del aparato, mostradas en tu zona horaria.",
 "Data read from the IQOS itself over USB. “TEREA” = a session with at least one puff. “Smoked to the end” = 13–14 puffs or a last puff after 5:30 min. “Back-to-back” = starts less than 15 min after the previous one ended. Spending = TEREAs × box price ÷ TEREAs per box. Times come from the device clock, shown in your time zone.")}</p>`;
+  const sh=tarjetaSinHistorial();if(sh)$("app").insertAdjacentHTML("beforeend",sh);
   ligaTips();
 }
 
@@ -483,7 +491,10 @@ function crc16(b){let c=0;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=c&0x80
 const lectura=(net,cab,reg)=>[net,cab,reg,crc8([cab,reg])];
 const extendida=cuerpo=>{const c=crc16(cuerpo);return[0xC0,...cuerpo,c&0xff,c>>8]};
 class Lector{
-  constructor(dev){this.dev=dev;this.acc=[];this.res=null;dev.addEventListener("inputreport",e=>this.rep(e))}
+  constructor(dev){this.dev=dev;this.acc=[];this.res=null;dev.addEventListener("inputreport",e=>this.rep(e));
+    // Output report 0x3F size: 63 bytes on ILUMA / ILUMA ONE, 31 on some ILUMA i. Read it from the device.
+    const r=(dev.collections||[]).flatMap(c=>c.outputReports||[]).find(r=>r.reportId===0x3F);
+    const n=r?(r.items||[]).reduce((a,i)=>a+i.reportSize*i.reportCount,0)/8:0;this.tam=n>=8?n:63}
   rep(e){const v=new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength);
     if(e.reportId===0x40){const n=v[0]-1,seq=v[1];if(seq&0x80)this.acc=[];for(let i=0;i<Math.min(n,v.length-2);i++)this.acc.push(v[2+i]);if((seq&0x7f)===0)this.fin()}
     else if(e.reportId===0x3f&&v[0]>1){this.acc=Array.from(v.slice(1,1+v[0]));this.fin()}}
@@ -493,9 +504,9 @@ class Lector{
     if(cmd[1]&0x40)throw new Error("blocked: write frame");
     if(cmd[1]&0x10){const cu=cmd.slice(1,-2).join(",");if(!(cu==="16,2,1,1"||(cmd.length===12&&cmd.slice(1,7).join(",")==="16,7,1,2,0,1")))throw new Error("blocked")}
     else if(cmd.length!==4||((cmd[1]>>2)&3))throw new Error("blocked");
-    const buf=new Uint8Array(63);buf[0]=cmd.length;buf.set(cmd,1);
+    const buf=new Uint8Array(this.tam);buf[0]=cmd.length;buf.set(cmd,1);
     for(let k=0;k<3;k++){const p=new Promise(r=>{this.res=r;setTimeout(()=>{if(this.res===r){this.res=null;r(null)}},1000)});
-      await this.dev.sendReport(0x3F,buf);const a=await p;
+      try{await this.dev.sendReport(0x3F,buf)}catch(e){this.res=null;throw new Error(DORMIDO)}const a=await p;
       if(a&&a.length>=4&&(a[1]&0x80)&&!(a[1]&0x20)){if(cmd[1]&0x10){if(a[1]&0x10)return a}else if((a[1]&3)===(cmd[1]&3)&&a[2]===cmd[2])return a}}
     return null}
 }
@@ -507,22 +518,31 @@ function decodifica(d){ // reassembled record frame → [unix_s, puffs, duration
   const t=[];for(let k=0;k<n;k++)t.push(d[d.length-cola-2*n+2*k]*2);
   const g=n>1?(t[n-1]-t[0])/(n-1):0;return[EPOCA2010+seg,n,t.length?t[n-1]:0,t.length?t[0]:null,g];
 }
+const DORMIDO=T("El IQOS no responde. Suele pasar cuando está en reposo: desenchúfalo, pulsa el botón para despertarlo, vuelve a enchufarlo y dale otra vez a «Conectar IQOS».",
+ "The IQOS isn't responding. This usually happens when it's asleep: unplug it, press the button to wake it up, plug it back in and click “Connect IQOS” again.");
 async function conectar(){
   if(!("hid" in navigator)){$("nohid").hidden=false;return}
   let dev;try{[dev]=await navigator.hid.requestDevice({filters:[{vendorId:0x2759}]})}catch(e){return}
   if(!dev)return;
-  $("lectura").hidden=false;$("intro").hidden=true;const bar=$("lect-bar"),msg=$("lect-m");
+  $("lectura").hidden=false;$("intro").hidden=true;const bar=$("lect-bar"),msg=$("lect-m");msg.classList.remove("err");bar.style.width="0";$("lect-t").textContent=I18N.leyendo[ES?0:1];msg.textContent=I18N.nodes[ES?0:1];
   try{
     if(!dev.opened)await dev.open();const L=new Lector(dev);await new Promise(r=>setTimeout(r,300));
-    const sr=await L.enviar(lectura(0xC0,0x00,0x03));if(!sr)throw new Error(T("El IQOS no responde. Desenchúfalo, vuelve a enchufarlo y prueba otra vez.","The IQOS isn't responding. Unplug it, plug it back in and try again."));
+    const sr=await L.enviar(lectura(0xC0,0x00,0x03));if(!sr)throw new Error(DORMIDO);
     const serie=String.fromCharCode(...sr.slice(3,-1).filter(x=>x>=32&&x<127));
     let ai=DB.aparatos.findIndex(a=>a.serie===serie);if(ai<0){DB.aparatos.push({serie,ultimo_indice:-1});ai=DB.aparatos.length-1}
-    const ap=DB.aparatos[ai];ap.modelo=(dev.productName||"IQOS").replace(/^IQOS\s*/i,"IQOS ");ap.leido=new Date().toISOString();
+    const ap=DB.aparatos[ai];ap.modelo=/4\.0\s*i\b/i.test(dev.productName||"")?"IQOS ILUMA i":(dev.productName||"IQOS").replace(/^IQOS\s*/i,"IQOS ");ap.leido=new Date().toISOString();
     const fw=await L.enviar(lectura(0xC0,0x00,0x00));if(fw)ap.firmware=fw.slice(3,-1).map(x=>x.toString(16).padStart(2,"0")).join("");
-    const co=await L.enviar(lectura(0xC9,0x02,0x21));if(co&&co.length>=17){const p=co.slice(3);ap.calentamientos_total=u32(p,0);ap.caladas_total=u32(p,10)}
+    const co=await L.enviar(lectura(0xC9,0x02,0x21));if(co&&co.length>=17){const p=co.slice(3);ap.calentamientos_total=u32(p,0);ap.caladas_total=u32(p,10)||null}
     const b6=await L.enviar(lectura(0xC0,0x01,0x60));ap.bateria=b6&&b6.length>=7&&b6[5]<=100?b6[5]:null;
     const ca=await L.enviar(lectura(0xC0,0x01,0x20));ap.cargando=!!(ca&&ca[3]===1);
-    const me=await L.enviar(extendida([0x10,0x02,0x01,0x01]));if(!me)throw new Error(T("Este IQOS no deja leer su historial (puede que sea un modelo distinto).","This IQOS won't share its history (it may be a different model)."));
+    const me=await L.enviar(extendida([0x10,0x02,0x01,0x01]));
+    if(!me){ // no per-session history over USB (seen on ILUMA i): keep only the lifetime counter
+      if(ap.calentamientos_total==null)throw new Error(T("Este IQOS no deja leer su historial (puede que sea un modelo distinto).","This IQOS won't share its history (it may be a different model)."));
+      ap.sin_historial=true;if(!EMB)lsSet("iqos-db",DB);
+      $("lect-t").textContent=T(`Tu ${ap.modelo} no comparte su historial`,`Your ${ap.modelo} doesn't share its history`);bar.style.width="100%";
+      msg.textContent=T(`Por USB solo da el total: ${fmt(ap.calentamientos_total,0)} tereas desde que lo tienes. Lo verás en «IQOS sin historial».`,`Over USB it only gives the total: ${fmt(ap.calentamientos_total,0)} TEREAs since you got it. You'll find it under “IQOS devices without history”.`);
+      render();return}
+    ap.sin_historial=false;
     const sig=me[9]|me[10]<<8|me[11]<<16;const desde=(ap.ultimo_indice??-1)+1;const total=Math.max(0,sig-desde);
     $("lect-t").textContent=T(`Leyendo ${total} sesiones nuevas de tu ${ap.modelo}…`,`Reading ${total} new sessions from your ${ap.modelo}…`);let hechos=0,fallos=0;
     for(let i=desde;i<sig;i++){const idx=[i&0xff,(i>>8)&0xff,(i>>16)&0xff];

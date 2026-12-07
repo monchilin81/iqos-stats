@@ -8,6 +8,10 @@ Checked on an IQOS ILUMA ONE (USB `2759:0003`, firmware with history records of 
 - **Report `0x3F`**, 63 bytes: `<len> <frame without the leading 00>`, zero-padded to the end.
 - **Report `0x40`**, for long responses: `<len+1> <seq> <data>`. Bit 7 of `seq` marks the first chunk, and `seq & 0x7f == 0` marks the last one. Join the chunks in order.
 - A `3F 01 00` report is an idle report and can be ignored.
+- **ILUMA i** ("THS 3.0 - IQOS 4.0I - C1502", same VID/PID): report `0x3F` is only **31 bytes** (32 with the ID) and there is no report `0x40`. Sending 63 bytes fails. Use the size from the HID descriptor.
+  - Classic reads work (serial, firmware, counters at `C9 02 21`: u32 at @0 = lifetime heat-ups). Status `C0 01 60` and lock `C0 00 04` answer with the error bit.
+  - The extended history reads get **no answer at all**, so there is no per-session history over USB.
+  - When the device is asleep, output reports time out. Wake it (button) and plug it in again.
 
 ## Frames
 

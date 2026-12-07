@@ -24,6 +24,7 @@ try? FileManager.default.createDirectory(at: datos, withIntermediateDirectories:
 
 // MARK: HID transport
 var acc: [UInt8] = []; var listo = false
+var tamReport = 64  // output report size incl. ID: 64 on ILUMA / ILUMA ONE, 32 on some ILUMA i
 let buf = UnsafeMutablePointer<UInt8>.allocate(capacity: 128)
 
 func lectura(_ net: UInt8, _ cab: UInt8, _ reg: UInt8) -> [UInt8] { [net, cab, reg, crc8([cab, reg])] }
@@ -39,7 +40,7 @@ func enviar(_ dev: IOHIDDevice, _ cmd: [UInt8], esperar: TimeInterval = 1.0) -> 
     } else {
         precondition(cmd.count == 4 && (cmd[1] >> 2) & 3 == 0, "BLOCKED: simple reads only")
     }
-    var r = [UInt8](repeating: 0, count: 64); r[0] = 0x3F; r[1] = UInt8(cmd.count)
+    var r = [UInt8](repeating: 0, count: tamReport); r[0] = 0x3F; r[1] = UInt8(cmd.count)
     for (i, x) in cmd.enumerated() { r[2 + i] = x }
     for _ in 0..<3 {
         acc = []; listo = false
@@ -73,10 +74,13 @@ func sincronizar(_ dev: IOHIDDevice) {
         }
     }, nil)
     RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    tamReport = (IOHIDDeviceGetProperty(dev, kIOHIDMaxOutputReportSizeKey as CFString) as? Int).flatMap { $0 >= 8 ? $0 : nil } ?? 64
 
     var estado: [String: Any] = ["leido": ISO8601DateFormatter().string(from: Date())]
-    estado["modelo"] = (IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String) ?? "IQOS"
-    guard let s = enviar(dev, lectura(0xC0, 0x00, 0x03)) else { log("no answer to the serial number read"); return }
+    let producto = (IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String) ?? "IQOS"
+    // The ILUMA i reports itself as "THS 3.0 - IQOS 4.0I - …"
+    estado["modelo"] = producto.range(of: #"4\.0\s*I\b"#, options: [.regularExpression, .caseInsensitive]) != nil ? "IQOS ILUMA i" : producto
+    guard let s = enviar(dev, lectura(0xC0, 0x00, 0x03)) else { log("no answer to the serial number read (the IQOS may be asleep: unplug it, press the button and plug it back in)"); return }
     let serie = String(decoding: s[3..<(s.count - 1)].filter { ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x41 && $0 <= 0x5A) || ($0 >= 0x61 && $0 <= 0x7A) }, as: UTF8.self)
     guard !serie.isEmpty else { log("empty serial number"); return }
     estado["serie"] = serie
@@ -91,7 +95,16 @@ func sincronizar(_ dev: IOHIDDevice) {
     if let l = enviar(dev, lectura(0xC0, 0x00, 0x04)), l.count >= 7 { estado["bloqueado"] = l[3] != 0 }
 
     // Session history: download only what's new
-    guard let m = enviar(dev, extendida([0x10, 0x02, 0x01, 0x01])), m.count >= 12 else { log("no answer to the history metadata read"); return }
+    guard let m = enviar(dev, extendida([0x10, 0x02, 0x01, 0x01])), m.count >= 12 else {
+        // Some models (ILUMA i over USB) don't share their history: keep the lifetime counter only.
+        guard let total = estado["calentamientos_total"] else { log("no answer to the history metadata read"); return }
+        estado["sin_historial"] = true
+        if let j = try? JSONSerialization.data(withJSONObject: estado, options: [.prettyPrinted, .sortedKeys]) {
+            try? j.write(to: datos.appendingPathComponent("estado_\(serie).json"))
+        }
+        log("this model doesn't share its history over USB, lifetime TEREAs: \(total)")
+        regenerar(); return
+    }
     let siguiente = Int(m[9]) | Int(m[10]) << 8 | Int(m[11]) << 16
     var ultimo = -1
     if let txt = try? String(contentsOf: archivo, encoding: .utf8) {
@@ -116,7 +129,11 @@ func sincronizar(_ dev: IOHIDDevice) {
     }
     log("\(nuevos) new sessions, \(fallos) failures")
 
-    // CSV and dashboard
+    regenerar()
+}
+
+/// Rebuilds the CSV and the dashboard.
+func regenerar() {
     for (script, a) in [("dashboard.py", [datos.path])] {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         p.arguments = ["-I", herr.appendingPathComponent(script).path] + a
