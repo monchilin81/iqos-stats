@@ -35,7 +35,11 @@ Plug your IQOS ILUMA into your computer with its USB-C cable and find out how mu
 
 ## Models
 
-Tested on an **IQOS ILUMA ONE**. According to other projects, the ILUMA, ILUMA PRIME and ILUMA i use the same protocol, but I haven't been able to check them. If you try it with another model, open an issue and let me know how it went.
+- **IQOS ILUMA ONE**: tested, full history.
+- **IQOS ILUMA i** (shows up as "THS 3.0 - IQOS 4.0I"): tested. Over USB it only shares its lifetime TEREA count, not the session history, so it appears in its own "without history" card. If it says it isn't responding, it's probably asleep: unplug it, press the button and plug it back in.
+- ILUMA and ILUMA PRIME use the same protocol according to other projects, but I haven't been able to check them.
+
+If you try it with another model, open an issue and let me know how it went.
 
 ## macOS extra: update automatically when you plug it in
 

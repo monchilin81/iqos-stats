@@ -60,6 +60,17 @@ for arch in sorted(D.glob("archivo_*.txt")):
                      "caladas_total": est.get("caladas_total"), "calentamientos_total": est.get("calentamientos_total"),
                      "bateria": bat, "cargando": est.get("cargando"), "leido": est.get("leido"), "ultimo_indice": ultimo})
 
+# Devices that only share their lifetime counter over USB (e.g. ILUMA i): no history file.
+for est_p in sorted(D.glob("estado_*.json")):
+    serie = est_p.stem[len("estado_"):]
+    if (D / f"archivo_{serie}.txt").exists():
+        continue
+    est = json.loads(est_p.read_text())
+    if est.get("sin_historial") and est.get("calentamientos_total") is not None:
+        aparatos.append({"serie": serie, "modelo": est.get("modelo", "IQOS"), "firmware": est.get("firmware_bruto"),
+                         "calentamientos_total": est["calentamientos_total"], "sin_historial": True,
+                         "leido": est.get("leido"), "ultimo_indice": -1})
+
 db = {"aparatos": aparatos, "sesiones": sesiones, "config": cfg}
 datos = json.dumps(db, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 plantilla = (AQUI / "app.html").read_text(encoding="utf-8")
